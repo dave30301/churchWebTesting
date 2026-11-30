@@ -327,8 +327,8 @@ def link_row(t, attrs=""): return link(t, "#", f"font-family:{B};font-size:17px;
 feat_side = (eyebrow("Latest message") + sp(10) + h("h2", LATEST["title"], 32, MAROON, "600", "1.15", fb=F("latest.title")) + sp(8)
     + txt(SPANS([("latest.pastor", LATEST["pastor"]), ("latest.date", LATEST["date"])]), 17, TGRAY) + sp(12)
     + T(TR(TD(txt("SCRIPTURE", 12, MAROON, "bold", extra="letter-spacing:0.14em;"), width="110", valign="top"), TD(txt(LATEST["scripture"], 17, DARK, "600", fb=F("latest.scripture")), valign="top")))
-    + sp(18)
-    + link_row("Sermon recap &rarr;", F("latest.notes") + FH("latest.notes_url")))
+    + sp(8)
+    + link_row("Sermon Recap &rarr;", F("latest.notes") + FH("latest.notes_url")))
 featured = section(TR(TD(
     c("YouTube embed: latest sermon. To change it, replace the video id in the iframe src and the title") + fl_col(feat_embed, "62%", 340, "0 12px 4px 0")
     + fl_col(rounded(feat_side, CREAM, 16, 24, f"border:1px solid {GOLD};"), "38%", 300, "0 0 4px 12px")
