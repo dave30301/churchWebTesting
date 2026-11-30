@@ -318,8 +318,7 @@ hero = section(TR(TD(
 # Latest sermon. Edit this block each week. Anything still in [brackets] is a placeholder for you to fill in.
 LATEST = dict(video_id="sjCGtIPS8AU", video_title="154th Church Anniversary, October 11, 2026",
               title="154th Church Anniversary", pastor="[Pastor name]", date="October 11, 2026",
-              series="[Series name]", scripture="[Book 0:00-00]",
-              summary="[Two or three sentence summary of the message goes here.]")
+              scripture="[Book 0:00-00]")
 feat_embed = (f'<iframe width="979" height="551" src="https://www.youtube.com/embed/{LATEST["video_id"]}" title="{LATEST["video_title"]}"{FV("latest.video")} frameborder="0" '
               'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
               'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen '
@@ -327,10 +326,9 @@ feat_embed = (f'<iframe width="979" height="551" src="https://www.youtube.com/em
 def link_row(t, attrs=""): return link(t, "#", f"font-family:{B};font-size:17px;font-weight:600;color:{MAROON};", attrs)
 feat_side = (eyebrow("Latest message") + sp(10) + h("h2", LATEST["title"], 32, MAROON, "600", "1.15", fb=F("latest.title")) + sp(8)
     + txt(SPANS([("latest.pastor", LATEST["pastor"]), ("latest.date", LATEST["date"])]), 17, TGRAY) + sp(12)
-    + T(TR(TD(txt("SERIES", 12, MAROON, "bold", extra="letter-spacing:0.14em;"), width="110", valign="top") , TD(txt(LATEST["series"], 17, DARK, "600", fb=F("latest.series")), valign="top")) + gap_row(6, 2)
-        + TR(TD(txt("SCRIPTURE", 12, MAROON, "bold", extra="letter-spacing:0.14em;"), width="110", valign="top"), TD(txt(LATEST["scripture"], 17, DARK, "600", fb=F("latest.scripture")), valign="top")))
-    + sp(14) + txt(LATEST["summary"], 17, TGRAY, extra="line-height:1.5;", fb=F("latest.summary", long=True)) + sp(14)
-    + link_row("Sermon notes (PDF) &rarr;", F("latest.notes") + FH("latest.notes_url")))
+    + T(TR(TD(txt("SCRIPTURE", 12, MAROON, "bold", extra="letter-spacing:0.14em;"), width="110", valign="top"), TD(txt(LATEST["scripture"], 17, DARK, "600", fb=F("latest.scripture")), valign="top")))
+    + sp(18)
+    + link_row("Sermon recap &rarr;", F("latest.notes") + FH("latest.notes_url")))
 featured = section(TR(TD(
     c("YouTube embed: latest sermon. To change it, replace the video id in the iframe src and the title") + fl_col(feat_embed, "62%", 340, "0 12px 4px 0")
     + fl_col(rounded(feat_side, CREAM, 16, 24, f"border:1px solid {GOLD};"), "38%", 300, "0 0 4px 12px")
