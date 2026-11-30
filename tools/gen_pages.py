@@ -414,10 +414,62 @@ hdr = f"""<!-- =================================================================
 {PALETTE}
 ====================================================================== -->
 """
+# A video can have a cover photo (data-poster on its iframe, set in the Page Editor): the photo is shown with a play button and the video
+# loads and starts when it is clicked. Without the script, or without a cover photo, the normal YouTube player shows.
+# Written without angle brackets, ampersands or backslashes so a CMS cannot damage it.
+VC_JS = r"""<script>
+(function () {
+  // fbcVideoCover: shows the cover photo of any video that has one (data-poster) and plays the video when the photo is clicked.
+  var AMP = String.fromCharCode(38);
+  var idRe = new RegExp('embed/([A-Za-z0-9_-]+)');
+  var stRe = new RegExp('[?]start=([0-9]+)');
+  function cover(ifr) {
+    var poster = ifr.getAttribute('data-poster') || '';
+    var src = ifr.getAttribute('src') || '';
+    if (poster === '') { return; }
+    if (src === '') { return; }
+    if (ifr.getAttribute('data-cover-done') === '1') { return; }
+    var m = idRe.exec(src);
+    if (!m) { return; }
+    var s = stRe.exec(src);
+    var start = s ? s[1] : '0';
+    var play = 'https://www.youtube.com/embed/' + m[1] + '?' + (start === '0' ? '' : 'start=' + start + AMP) + 'autoplay=1';
+    var watch = 'https://www.youtube.com/watch?v=' + m[1] + (start === '0' ? '' : AMP + 't=' + start + 's');
+    if (!ifr.parentNode) { return; }
+    ifr.setAttribute('data-cover-done', '1');
+    var box = document.createElement('a');
+    box.setAttribute('href', watch);
+    box.setAttribute('aria-label', 'Play video');
+    box.style.cssText = 'display:block;position:relative;width:100%;aspect-ratio:16/9;box-sizing:border-box;overflow:hidden;background-color:#171717;background-size:cover;background-position:center;cursor:pointer;text-decoration:none;';
+    box.style.borderRadius = ifr.style.borderRadius || '16px';
+    box.style.backgroundImage = 'url(' + String.fromCharCode(34) + poster.split(String.fromCharCode(34)).join('%22') + String.fromCharCode(34) + ')';
+    var btn = document.createElement('span');
+    btn.style.cssText = 'display:block;position:absolute;top:50%;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;padding-left:6px;box-sizing:border-box;border-radius:50%;background-color:#C9A55C;color:#171717;font-size:34px;line-height:84px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.35);';
+    btn.textContent = String.fromCharCode(9654);
+    box.appendChild(btn);
+    box.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ifr.setAttribute('src', play);
+      if (box.parentNode) { box.parentNode.replaceChild(ifr, box); }
+    });
+    ifr.removeAttribute('src');
+    ifr.parentNode.replaceChild(box, ifr);
+  }
+  function run() {
+    var list = document.querySelectorAll('iframe[data-poster]');
+    for (var i = 0; i !== list.length; i++) { cover(list[i]); }
+  }
+  run();
+  document.addEventListener('DOMContentLoaded', run);
+  window.addEventListener('load', run);
+  setTimeout(run, 500);
+})();
+</script>"""
 sermons = page(c("SECTION 1: Header - title, intro, watch/subscribe buttons") + hero
                + c("SECTION 2: Latest sermon - big YouTube player (left) + message details card (right)") + featured
                + c("SECTION 3: Filter chips + recent messages grid (9 YouTube embeds)") + recent
-               + c("SECTION 4: Call to action - Join us this Sunday") + cta, hdr, key="sermons")
+               + c("SECTION 4: Call to action - Join us this Sunday") + cta
+               + c("Script: cover photo with a play button for any video that has one (optional; without it the normal YouTube player shows)") + sec(VC_JS, pad="0"), hdr, key="sermons")
 write("sermons", sermons)
 
 # =====================================================================
@@ -1242,6 +1294,8 @@ _body = HL_JS[len("<script>"):-len("</script>")].strip("\n")
 _d = re.sub(r"/\*HL_JS_START\*/.*?/\*HL_JS_END\*/", lambda m: "/*HL_JS_START*/var HL_SCRIPT = " + json.dumps(_body) + ";/*HL_JS_END*/", _d, count=1, flags=re.S)
 _cb = CAL_JS[len("<script>"):-len("</script>")].strip("\n")
 _d = re.sub(r"/\*CAL_JS_START\*/.*?/\*CAL_JS_END\*/", lambda m: "/*CAL_JS_START*/var CAL_SCRIPT = " + json.dumps(_cb) + ";/*CAL_JS_END*/", _d, count=1, flags=re.S)
+_vc = VC_JS[len("<script>"):-len("</script>")].strip("\n")
+_d = re.sub(r"/\*VC_JS_START\*/.*?/\*VC_JS_END\*/", lambda m: "/*VC_JS_START*/var VC_SCRIPT = " + json.dumps(_vc) + ";/*VC_JS_END*/", _d, count=1, flags=re.S)
 # ... and the current call-to-action row, which the editor swaps in for an older footer (keeping the page's own words and links)
 _cf = cal_foot.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 _cf = re.sub(r"<!--.*?-->\s*", "", _cf, flags=re.S).strip()

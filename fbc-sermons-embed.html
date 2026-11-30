@@ -176,4 +176,52 @@
 })();
 </script></td></tr></table></td></tr><!-- SECTION 4: Call to action - Join us this Sunday -->
 <tr><td align="center" bgcolor="#ffffff" style="background-color:#ffffff;padding:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;max-width:none;table-layout:fixed;"><tr><td style=""><!-- Call to action: text and button sit side by side on wide screens and stack on phones -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#4B1026" style="width:100%;border-collapse:separate;background-color:#4B1026;border-radius:20px;" height="100%"><tr><td valign="top" bgcolor="#4B1026" style="background-color:#4B1026;border-radius:20px;padding:22px 24px;"><table role="presentation" align="left" width="66%" cellpadding="0" cellspacing="0" border="0" style="width:66%;min-width:240px;max-width:100%;border-collapse:separate;"><tr><td valign="top" style="padding:0 24px 0 0;"><h2 data-fbc="cta.heading" style="margin:0;padding:0;font-family:Fraunces,Georgia,'Times New Roman',serif;font-size:40px;font-weight:normal;line-height:1.15;color:#ffffff;">Join us this Sunday</h2><div style="height:8px;line-height:8px;font-size:0;">&nbsp;</div><div data-fbc="cta.text" data-fbc-long="1" style="margin:0;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:19px;font-weight:normal;color:#F7F3EC;line-height:1.5;">Worship starts at 9:00 AM at 9258 Center Street, Manassas. We would love to worship with you in person.</div></td></tr></table><table role="presentation" align="left" width="34%" cellpadding="0" cellspacing="0" border="0" style="width:34%;min-width:220px;max-width:100%;border-collapse:separate;"><tr><td valign="top" style="padding:14px 0 0 0;"><table role="presentation" width="auto" cellpadding="0" cellspacing="0" border="0" style="width:auto;border-collapse:separate;border-radius:999px;"><tr><td align="center" bgcolor="#C9A55C" style="background-color:#C9A55C;border-radius:999px;"><a href="https://fbcmanassas.org/about/times/" data-fbc="cta.button" data-fbc-href="cta.button_url" style="text-decoration:none;display:block;white-space:nowrap;padding:14px 32px;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#171717;text-align:center;">Plan a Visit</a></td></tr></table></td></tr></table><div style="font-size:0;line-height:0;"><br clear="all" style="clear:both;"></div></td></tr></table></td></tr></table></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#4B1026" style="width:100%;border-collapse:separate;background-color:#4B1026;border-radius:20px;" height="100%"><tr><td valign="top" bgcolor="#4B1026" style="background-color:#4B1026;border-radius:20px;padding:22px 24px;"><table role="presentation" align="left" width="66%" cellpadding="0" cellspacing="0" border="0" style="width:66%;min-width:240px;max-width:100%;border-collapse:separate;"><tr><td valign="top" style="padding:0 24px 0 0;"><h2 data-fbc="cta.heading" style="margin:0;padding:0;font-family:Fraunces,Georgia,'Times New Roman',serif;font-size:40px;font-weight:normal;line-height:1.15;color:#ffffff;">Join us this Sunday</h2><div style="height:8px;line-height:8px;font-size:0;">&nbsp;</div><div data-fbc="cta.text" data-fbc-long="1" style="margin:0;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:19px;font-weight:normal;color:#F7F3EC;line-height:1.5;">Worship starts at 9:00 AM at 9258 Center Street, Manassas. We would love to worship with you in person.</div></td></tr></table><table role="presentation" align="left" width="34%" cellpadding="0" cellspacing="0" border="0" style="width:34%;min-width:220px;max-width:100%;border-collapse:separate;"><tr><td valign="top" style="padding:14px 0 0 0;"><table role="presentation" width="auto" cellpadding="0" cellspacing="0" border="0" style="width:auto;border-collapse:separate;border-radius:999px;"><tr><td align="center" bgcolor="#C9A55C" style="background-color:#C9A55C;border-radius:999px;"><a href="https://fbcmanassas.org/about/times/" data-fbc="cta.button" data-fbc-href="cta.button_url" style="text-decoration:none;display:block;white-space:nowrap;padding:14px 32px;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;color:#171717;text-align:center;">Plan a Visit</a></td></tr></table></td></tr></table><div style="font-size:0;line-height:0;"><br clear="all" style="clear:both;"></div></td></tr></table></td></tr></table></td></tr><!-- Script: cover photo with a play button for any video that has one (optional; without it the normal YouTube player shows) -->
+<tr><td align="center" bgcolor="#ffffff" style="background-color:#ffffff;padding:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;max-width:none;table-layout:fixed;"><tr><td style=""><script>
+(function () {
+  // fbcVideoCover: shows the cover photo of any video that has one (data-poster) and plays the video when the photo is clicked.
+  var AMP = String.fromCharCode(38);
+  var idRe = new RegExp('embed/([A-Za-z0-9_-]+)');
+  var stRe = new RegExp('[?]start=([0-9]+)');
+  function cover(ifr) {
+    var poster = ifr.getAttribute('data-poster') || '';
+    var src = ifr.getAttribute('src') || '';
+    if (poster === '') { return; }
+    if (src === '') { return; }
+    if (ifr.getAttribute('data-cover-done') === '1') { return; }
+    var m = idRe.exec(src);
+    if (!m) { return; }
+    var s = stRe.exec(src);
+    var start = s ? s[1] : '0';
+    var play = 'https://www.youtube.com/embed/' + m[1] + '?' + (start === '0' ? '' : 'start=' + start + AMP) + 'autoplay=1';
+    var watch = 'https://www.youtube.com/watch?v=' + m[1] + (start === '0' ? '' : AMP + 't=' + start + 's');
+    if (!ifr.parentNode) { return; }
+    ifr.setAttribute('data-cover-done', '1');
+    var box = document.createElement('a');
+    box.setAttribute('href', watch);
+    box.setAttribute('aria-label', 'Play video');
+    box.style.cssText = 'display:block;position:relative;width:100%;aspect-ratio:16/9;box-sizing:border-box;overflow:hidden;background-color:#171717;background-size:cover;background-position:center;cursor:pointer;text-decoration:none;';
+    box.style.borderRadius = ifr.style.borderRadius || '16px';
+    box.style.backgroundImage = 'url(' + String.fromCharCode(34) + poster.split(String.fromCharCode(34)).join('%22') + String.fromCharCode(34) + ')';
+    var btn = document.createElement('span');
+    btn.style.cssText = 'display:block;position:absolute;top:50%;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;padding-left:6px;box-sizing:border-box;border-radius:50%;background-color:#C9A55C;color:#171717;font-size:34px;line-height:84px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.35);';
+    btn.textContent = String.fromCharCode(9654);
+    box.appendChild(btn);
+    box.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ifr.setAttribute('src', play);
+      if (box.parentNode) { box.parentNode.replaceChild(ifr, box); }
+    });
+    ifr.removeAttribute('src');
+    ifr.parentNode.replaceChild(box, ifr);
+  }
+  function run() {
+    var list = document.querySelectorAll('iframe[data-poster]');
+    for (var i = 0; i !== list.length; i++) { cover(list[i]); }
+  }
+  run();
+  document.addEventListener('DOMContentLoaded', run);
+  window.addEventListener('load', run);
+  setTimeout(run, 500);
+})();
+</script></td></tr></table></td></tr></table>
