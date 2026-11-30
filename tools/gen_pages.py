@@ -296,7 +296,23 @@ def page(rows, header_comment, font_link=False, key=""):
     return doc
 FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">\n'
 
+def nopad(doc):
+    """A site theme often gives every table cell its own padding (for example 6px top and bottom). A cell with no padding of its own then
+    grows by that much, so a card whose title wraps to two lines came out taller than its neighbours and knocked the next row out of line.
+    Every cell without padding of its own gets padding:0, so the page no longer depends on the theme."""
+    def fix(m):
+        tag = m.group(0)
+        s = re.search(r'style="([^"]*)"', tag)
+        if s:
+            if "padding" in s.group(1): return tag
+            css = s.group(1)
+            if css and not css.rstrip().endswith(";"): css += ";"
+            return tag.replace(s.group(0), f'style="{css}padding:0;"', 1)
+        return tag[:-1] + ' style="padding:0;">'
+    return re.sub(r"<td\b[^>]*>", fix, doc)
+
 def write(name, doc):
+    if name in ("sermons", "forms"): doc = nopad(doc)
     open(R + f"fbc-{name}-embed.html", "w").write(doc + "\n")
     clean = re.sub(r'<!--.*?-->\s*', '', doc, flags=re.S).strip() + "\n"
     open(R + f"fbc-{name}-embed-clean.html", "w").write(clean)
@@ -361,8 +377,10 @@ def yt_card_embed(video_id, title_attr, w=971, h_=546, start=None):
             'style="display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:12px;"></iframe>')
 def vid(series, title, pastor, date, player=None, cats=None):
     inner = ((player or yt_placeholder()) + sp(12) + eyebrow(series, MAROON, 13, fb=F("tag", upper=True)) + sp(6)
-             + title_block(link(txt(title, 22, MAROON, "600", H, "line-height:1.2;", fb=F("title")), "#", "")) + sp(4)
-             + txt(SPANS([("pastor", pastor), ("date", date)]), 15, TGRAY, extra="line-height:1.4;"))
+             + title_block(link(txt(title, 22, MAROON, "600", H, "line-height:1.2;height:54px;overflow:hidden;", fb=F("title")), "#", "")) + sp(4)
+             + txt(SPANS([("pastor", pastor), ("date", date)]), 15, TGRAY, extra="line-height:1.4;height:42px;overflow:hidden;"))
+    # The title box (two lines) and the preacher/date box (two lines) have a fixed height, so every card has exactly the same content height
+    # whatever the text, the theme or the fonts do. The cards then line up in rows without relying on a script.
     # min_w 260: three cards stay side by side down to a 780px-wide column (300 needed 900px, so a page column a little under that, or a
     # scrollbar appearing as the page grows, dropped the grid to two across)
     return flow_card(inner, pad=16, height=346, gap=8, cats=cats, eq=True, item=FITEM("sermons"), min_w=260)

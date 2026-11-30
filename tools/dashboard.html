@@ -1328,6 +1328,10 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     $$('table[data-fbc-item="sermons"]', doc.body).forEach(function (card) {   // three across down to a 780px column (it was 900px)
       var mw = parseInt(card.style.minWidth, 10);
       if (mw > 260) { card.style.minWidth = '260px'; did++; }
+      // fixed-height title box (two lines) and preacher/date box (two lines): every card has the same content height, so rows line up
+      var tt = card.querySelector('[data-fbc="title"]'), pp = card.querySelector('[data-fbc="pastor"]'), pd = pp ? pp.parentNode : null;
+      if (tt && tt.tagName === 'DIV' && tt.style.height === '') { tt.style.height = '54px'; tt.style.overflow = 'hidden'; did++; }
+      if (pd && pd.tagName === 'DIV' && pd.style.height === '') { pd.style.height = '42px'; pd.style.overflow = 'hidden'; did++; }
     });
     var ser = doc.body.querySelector('[data-fbc="latest.series"]');
     if (ser) {
@@ -1351,6 +1355,17 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
       if (sp && sp.tagName === 'DIV' && !sp.textContent.replace(/\u00a0|\s/g, '') && parseInt(sp.style.height, 10) > 8) { sp.style.height = '8px'; sp.style.lineHeight = '8px'; did++; }
     }
     return did ? 'updated' : '';
+  }
+  // A site theme often pads every table cell that has no padding of its own (6px top and bottom, say), which made a card whose title
+  // wrapped to two lines taller than its neighbours. On the Sermons and Forms pages every such cell gets padding:0.
+  function upgradeCellPadding(doc) {
+    var root = doc.body.querySelector('[data-fbc-page]'), key = root ? root.getAttribute('data-fbc-page') : '';
+    if (key !== 'sermons' && key !== 'forms') return 0;
+    var n = 0;
+    $$('td', doc.body).forEach(function (td) {
+      if (td.style.paddingTop === '' && td.style.paddingLeft === '' && td.style.paddingBottom === '' && td.style.paddingRight === '') { td.style.padding = '0'; n++; }
+    });
+    return n;
   }
   /*EQ_JS_START*/var EQ_SCRIPT = "(function () {\n  // fbcEqualize: makes every card exactly as tall as the tallest one, so the float grid never snags (a taller card would\n  // otherwise push the next row out of line). It runs again after the web fonts and pictures have loaded, because the text\n  // wraps differently once the fonts arrive. The fixed heights in the HTML are the fallback when a script cannot run.\n  // Written without angle brackets, ampersands or backslashes so CMS editors cannot damage it.\n  function each(list, fn) { Array.prototype.forEach.call(list, fn); }\n  function equalize() {\n    var cards = document.querySelectorAll('table[data-eq]');\n    var best = 0;\n    each(cards, function (card) {\n      var td = card.getElementsByTagName('td')[0];\n      td.style.height = 'auto';\n    });\n    each(cards, function (card) {\n      var td = card.getElementsByTagName('td')[0];\n      var inner = td.getElementsByTagName('table')[0];\n      best = Math.max(best, Math.ceil(inner.getBoundingClientRect().height));\n    });\n    each(cards, function (card) {\n      var td = card.getElementsByTagName('td')[0];\n      var gap = parseFloat(window.getComputedStyle(td).paddingBottom) || 0;\n      td.style.height = (best + gap) + 'px';\n    });\n  }\n  equalize();\n  document.addEventListener('DOMContentLoaded', equalize);\n  window.addEventListener('load', equalize);\n  window.addEventListener('resize', equalize);\n  if (document.fonts) {\n    if (document.fonts.ready) { document.fonts.ready.then(equalize); }\n    if (document.fonts.addEventListener) { document.fonts.addEventListener('loadingdone', equalize); }\n  }\n  setTimeout(equalize, 300);\n  setTimeout(equalize, 1000);\n  setTimeout(equalize, 2500);\n})();";/*EQ_JS_END*/
   // The script that keeps the cards of a grid the same height: an older copy (it only ran at load, before the web fonts arrived, so a
@@ -1449,7 +1464,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     var doc = parseHtml(html);
     var root = doc.body.querySelector('[data-fbc-page]');
     S = { doc: doc, pageKey: root ? root.getAttribute('data-fbc-page') : '', fields: [], lists: {}, listOrder: [] };
-    var penScript = upgradePenScript(doc), hlFixed = repairHl(doc), footSwapped = upgradeCalFooter(doc), sermonsFixed = upgradeSermonsLatest(doc), coverScript = upgradeVideoCover(doc), eqScript = upgradeEqualize(doc), spaceMarked = markSpace(doc), ctaScript = upgradeCtaScript(doc), hlScript = upgradeHlScript(doc) || upgradeCalScript(doc);
+    var penScript = upgradePenScript(doc), hlFixed = repairHl(doc), footSwapped = upgradeCalFooter(doc), sermonsFixed = upgradeSermonsLatest(doc), coverScript = upgradeVideoCover(doc), eqScript = upgradeEqualize(doc), padFixed = upgradeCellPadding(doc), spaceMarked = markSpace(doc), ctaScript = upgradeCtaScript(doc), hlScript = upgradeHlScript(doc) || upgradeCalScript(doc);
     var sc = scan(doc); S.fields = sc.fields; S.lists = sc.lists; S.listOrder = sc.listOrder;
     S.counts = counts(html); structChanges = 0; added = 0; removed = 0;
     $('#pageName').textContent = PAGES[S.pageKey] || 'Your page';
@@ -1458,6 +1473,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     if (penScript === 'upgraded') { $('#pageMeta').textContent += ' · library script updated'; toast('This page\u2019s library script was out of date, so it was updated. Paste the updated HTML back into your CMS to get the editable library cards.'); }
     if (hlFixed) { toast('Some of this page\u2019s invisible week labels were missing (the CMS probably removed them), so they were put back. Tab names are editable again.'); }
     if (hlScript === 'upgraded') { $('#pageMeta').textContent += ' · tabs script updated'; if (!hlFixed) toast('The tabs script on this page was an older version, so it was updated. Paste the updated HTML back into your CMS.'); }
+    if (padFixed) { $('#pageMeta').textContent += ' \u00b7 cell padding fixed'; }
     if (eqScript) { $('#pageMeta').textContent += ' \u00b7 card heights script updated'; }
     if (coverScript) { $('#pageMeta').textContent += ' \u00b7 video cover script ' + coverScript; }
     if (sermonsFixed === 'updated') { $('#pageMeta').textContent += ' \u00b7 latest message card updated'; toast('This sermons page was brought up to date (message card changes, and the recent-message cards now stay three across in a narrower column). Paste the updated HTML back into your CMS.'); }
