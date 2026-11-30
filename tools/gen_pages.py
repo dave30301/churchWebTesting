@@ -67,12 +67,12 @@ def title_block(inner_html):
     A table cell with a height attribute is used because it survives CMS sanitizers."""
     return T(TR(TD(inner_html, valign="top", height="54", style="height:54px;")), width="100%")
 
-def flow_card(inner, pad=20, height=400, gap=24, cats=None, eq=False, item=""):
+def flow_card(inner, pad=20, height=400, gap=24, cats=None, eq=False, item="", min_w=300):
     """Self-wrapping card using the legacy HTML attribute align="left" (survives CMS sanitizers that strip
     display / float / margin CSS). Three per row: width 33%; fixed height keeps the rows from snagging.
     gap = vertical space under each card row."""
     dc = (f' data-cats="{cats}"' if cats else "") + (' data-eq="1"' if eq else "") + item
-    return (f'<table role="presentation" align="left" width="33%" cellpadding="0" cellspacing="0" border="0"{dc} style="width:33.333%;min-width:300px;max-width:100%;border-collapse:separate;">'
+    return (f'<table role="presentation" align="left" width="33%" cellpadding="0" cellspacing="0" border="0"{dc} style="width:33.333%;min-width:{min_w}px;max-width:100%;border-collapse:separate;">'
             f'<tr><td valign="top" height="{height + gap}" style="height:{height + gap}px;padding:0 12px {gap}px 12px;">'
             + rounded(inner, CREAM, 16, pad, f"border:1px solid {GOLD};") + "</td></tr></table>")
 def flow(cards, what):
@@ -353,7 +353,9 @@ def vid(series, title, pastor, date, player=None, cats=None):
     inner = ((player or yt_placeholder()) + sp(12) + eyebrow(series, MAROON, 13, fb=F("tag", upper=True)) + sp(6)
              + title_block(link(txt(title, 22, MAROON, "600", H, "line-height:1.2;", fb=F("title")), "#", "")) + sp(4)
              + txt(SPANS([("pastor", pastor), ("date", date)]), 15, TGRAY, extra="line-height:1.4;"))
-    return flow_card(inner, pad=16, height=346, gap=8, cats=cats, eq=True, item=FITEM("sermons"))
+    # min_w 260: three cards stay side by side down to a 780px-wide column (300 needed 900px, so a page column a little under that, or a
+    # scrollbar appearing as the page grows, dropped the grid to two across)
+    return flow_card(inner, pad=16, height=346, gap=8, cats=cats, eq=True, item=FITEM("sermons"), min_w=260)
 # Recent messages, newest first. Each tuple: (category tag, card title, pastor, date, YouTube id, iframe title).
 # Titles and dates come from each video's own YouTube title; pastor is a placeholder until you fill it in.
 SERMONS = [
