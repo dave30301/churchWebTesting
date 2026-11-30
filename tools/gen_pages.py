@@ -146,8 +146,10 @@ HERO_JS = """<script>
 
 EQ_JS = """<script>
 (function () {
-  // Makes every video card exactly as tall as the tallest one, so the float grid never snags when a real
-  // YouTube player is a little taller than a placeholder. The fixed heights in the HTML are the fallback.
+  // fbcEqualize: makes every card exactly as tall as the tallest one, so the float grid never snags (a taller card would
+  // otherwise push the next row out of line). It runs again after the web fonts and pictures have loaded, because the text
+  // wraps differently once the fonts arrive. The fixed heights in the HTML are the fallback when a script cannot run.
+  // Written without angle brackets, ampersands or backslashes so CMS editors cannot damage it.
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
   function equalize() {
     var cards = document.querySelectorAll('table[data-eq]');
@@ -168,8 +170,16 @@ EQ_JS = """<script>
     });
   }
   equalize();
+  document.addEventListener('DOMContentLoaded', equalize);
   window.addEventListener('load', equalize);
   window.addEventListener('resize', equalize);
+  if (document.fonts) {
+    if (document.fonts.ready) { document.fonts.ready.then(equalize); }
+    if (document.fonts.addEventListener) { document.fonts.addEventListener('loadingdone', equalize); }
+  }
+  setTimeout(equalize, 300);
+  setTimeout(equalize, 1000);
+  setTimeout(equalize, 2500);
 })();
 </script>"""
 
@@ -1296,6 +1306,8 @@ _body = HL_JS[len("<script>"):-len("</script>")].strip("\n")
 _d = re.sub(r"/\*HL_JS_START\*/.*?/\*HL_JS_END\*/", lambda m: "/*HL_JS_START*/var HL_SCRIPT = " + json.dumps(_body) + ";/*HL_JS_END*/", _d, count=1, flags=re.S)
 _cb = CAL_JS[len("<script>"):-len("</script>")].strip("\n")
 _d = re.sub(r"/\*CAL_JS_START\*/.*?/\*CAL_JS_END\*/", lambda m: "/*CAL_JS_START*/var CAL_SCRIPT = " + json.dumps(_cb) + ";/*CAL_JS_END*/", _d, count=1, flags=re.S)
+_eq = EQ_JS[len("<script>"):-len("</script>")].strip("\n")
+_d = re.sub(r"/\*EQ_JS_START\*/.*?/\*EQ_JS_END\*/", lambda m: "/*EQ_JS_START*/var EQ_SCRIPT = " + json.dumps(_eq) + ";/*EQ_JS_END*/", _d, count=1, flags=re.S)
 _vc = VC_JS[len("<script>"):-len("</script>")].strip("\n")
 _d = re.sub(r"/\*VC_JS_START\*/.*?/\*VC_JS_END\*/", lambda m: "/*VC_JS_START*/var VC_SCRIPT = " + json.dumps(_vc) + ";/*VC_JS_END*/", _d, count=1, flags=re.S)
 # ... and the current call-to-action row, which the editor swaps in for an older footer (keeping the page's own words and links)

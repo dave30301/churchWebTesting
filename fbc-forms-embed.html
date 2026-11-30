@@ -48,8 +48,10 @@
 <div style="height:20px;line-height:20px;font-size:0;">&nbsp;</div></div><div id="fbcNoForms"></div><!-- Script: equalizes the card heights (optional; the fixed heights are the fallback) -->
 <script>
 (function () {
-  // Makes every video card exactly as tall as the tallest one, so the float grid never snags when a real
-  // YouTube player is a little taller than a placeholder. The fixed heights in the HTML are the fallback.
+  // fbcEqualize: makes every card exactly as tall as the tallest one, so the float grid never snags (a taller card would
+  // otherwise push the next row out of line). It runs again after the web fonts and pictures have loaded, because the text
+  // wraps differently once the fonts arrive. The fixed heights in the HTML are the fallback when a script cannot run.
+  // Written without angle brackets, ampersands or backslashes so CMS editors cannot damage it.
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
   function equalize() {
     var cards = document.querySelectorAll('table[data-eq]');
@@ -70,8 +72,16 @@
     });
   }
   equalize();
+  document.addEventListener('DOMContentLoaded', equalize);
   window.addEventListener('load', equalize);
   window.addEventListener('resize', equalize);
+  if (document.fonts) {
+    if (document.fonts.ready) { document.fonts.ready.then(equalize); }
+    if (document.fonts.addEventListener) { document.fonts.addEventListener('loadingdone', equalize); }
+  }
+  setTimeout(equalize, 300);
+  setTimeout(equalize, 1000);
+  setTimeout(equalize, 2500);
 })();
 </script><!-- Search script: needs a CMS that keeps <script> tags (no inline handlers needed) -->
 <script>
