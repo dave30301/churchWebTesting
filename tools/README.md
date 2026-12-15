@@ -107,3 +107,9 @@ Loading a calendar page into the Page Editor replaces its tabs script with the c
 
 ## Sermons: video start time and cover photo
 Every video in the Page Editor has two optional fields: a start time (written as `?start=SECONDS` in the embed address) and a cover photo (the address of an image, saved as `data-poster` on the iframe). With a cover photo, the page's script (`VC_JS`, marker `fbcVideoCover`, kept in step with the editor by `gen_pages.py`) shows the photo with a gold play button and loads the video, with autoplay, when it is clicked. Without the script, or without a cover photo, the normal YouTube player shows. The editor adds or refreshes that script when it loads a sermons page. The script contains no angle brackets, ampersands or backslashes.
+
+## No empty lines inside scripts
+
+WordPress starts a new paragraph at every empty line, including inside a `<script>`, and the script then stops working
+(the calendar lost its tabs this way). `gen_pages.py` and the Page Editor both remove empty lines from scripts. If you
+edit a script by hand in the CMS, do not leave an empty line in it.

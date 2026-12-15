@@ -313,6 +313,8 @@ def nopad(doc):
 
 def write(name, doc):
     if name in ("sermons", "forms"): doc = nopad(doc)
+    # WordPress puts a paragraph break at every empty line, even inside a script, so no script may contain one
+    doc = re.sub(r"<script>\n.*?</script>", lambda m: re.sub(r"\n[ \t]*(?=\n)", "", m.group(0)), doc, flags=re.S)
     open(R + f"fbc-{name}-embed.html", "w").write(doc + "\n")
     clean = re.sub(r'<!--.*?-->\s*', '', doc, flags=re.S).strip() + "\n"
     open(R + f"fbc-{name}-embed-clean.html", "w").write(clean)
@@ -1289,7 +1291,8 @@ CAL_JS = r"""<script>
 })();
 </script>"""
 # The calendar page keeps everything in this one script, including the call-to-action button centering.
-CAL_JS = CAL_JS[:-len("</script>")] + CTA_JS[len("<script>"):]
+# No empty line at the join: WordPress starts a new paragraph at an empty line, even inside a script, which breaks the script.
+CAL_JS = CAL_JS[:-len("</script>")] + CTA_JS[len("<script>"):].lstrip("\n")
 
 cal_body = sec(
     c("Small folder tabs, one per calendar you add, most recent on the left (built by the script below from the blocks in the box)")
