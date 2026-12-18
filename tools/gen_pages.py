@@ -312,7 +312,7 @@ def nopad(doc):
     return re.sub(r"<td\b[^>]*>", fix, doc)
 
 def write(name, doc):
-    if name in ("sermons", "forms"): doc = nopad(doc)
+    if name in ("sermons", "forms", "mission-vision"): doc = nopad(doc)
     # WordPress puts a paragraph break at every empty line, even inside a script, so no script may contain one
     doc = re.sub(r"<script>\n.*?</script>", lambda m: re.sub(r"\n[ \t]*(?=\n)", "", m.group(0)), doc, flags=re.S)
     open(R + f"fbc-{name}-embed.html", "w").write(doc + "\n")
@@ -1319,6 +1319,107 @@ cal_hdr = f"""<!-- =============================================================
 cal_page = page(c("SECTION 1: Header - page name and purpose on the left, logo on the right") + cal_hero + c("SECTION 2: Month tabs") + cal_body + c("SECTION 3: Call to action") + cal_foot, cal_hdr, key="cal")
 cal_page = cal_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 write("calendar", cal_page)
+
+# =====================================================================================================
+# VISION & MANDATE: a strong header, the Church Vision and Church Mandate,
+# the essential beliefs, and the five statements of belief as open-and-close sections (plain
+# <details>, no script). Same call-to-action footer as the Calendar. Everything is cells and floating tables.
+# =====================================================================================================
+def ctr(html): return f'<div style="text-align:center;">{html}</div>'
+def mv_rule(w=64):
+    return T(TR(f'<td height="3" bgcolor="{GOLD}" style="height:3px;font-size:0;line-height:0;background-color:{GOLD};">&nbsp;</td>'), width=str(w), style="margin:0 auto;", extra=' align="center"')
+def mv_eyebrow(s, color=MAROON, fb=""):
+    return ctr(txt(s, 14, color, "bold", extra="letter-spacing:0.16em;text-transform:uppercase;line-height:1.3;text-align:center;", fb=fb))
+def mv_w(wide, narrow, min_w, thresh=760):
+    """Width of a floating table: `wide` when the column is wider than `thresh` px, `narrow` when it is not (a phone). The first width and
+    the minimum are the fallback for a browser or CMS that does not understand clamp()/calc()."""
+    return f"width:{wide};min-width:{min_w}px;max-width:100%;width:clamp({wide},calc(({thresh}px - 100%) * 1000),{narrow});border-collapse:separate;"
+def mv_fl(inner, wide, narrow, min_w, pad):
+    return (f'<table role="presentation" align="left" width="{wide}" cellpadding="0" cellspacing="0" border="0" style="{mv_w(wide, narrow, min_w)}">'
+            f'<tr><td valign="top" style="padding:{pad};">{inner}</td></tr></table>')
+def mv_flow(inner, bg, border, height, width="33.333%", min_w=240, pad="32px 28px", gap=24, side=12):
+    """Self-wrapping card (left-floating table). Three across on a wide column, stacked on a phone; the height is a minimum, so the cards of a row line up."""
+    return (f'<table role="presentation" align="left" width="{width}" cellpadding="0" cellspacing="0" border="0" style="{mv_w(width, "100%", min_w)}">'
+            f'<tr><td valign="top" height="{height + gap}" style="height:{height + gap}px;padding:0 {side}px {gap}px {side}px;">'
+            + rounded(inner, bg, 16, pad, border) + "</td></tr></table>")
+
+# 1. Header band
+mv_head_inner = (mv_eyebrow("Who We Are", GOLD, fb=F("hero.eyebrow", upper=True)) + sp(18)
+                 + ctr(h("h1", "Vision &amp; Mandate", 60, WHITE, lh="1.05", fb=F("hero.title"))) + sp(22) + mv_rule() + sp(22)
+                 + ctr(txt("Why First Baptist exists, where God is leading us, and what we believe.", 21, CREAM, extra="line-height:1.5;text-align:center;", fb=F("hero.intro", long=True))))
+mv_hero = sec(rounded(mv_head_inner, DEEP, 20, "72px 40px"), pad="0 0 40px")
+
+# 2. Church Vision (one vision in four parts, inside ONE card, led by "A Church that is...") and Church Mandate (the filled card)
+def mv_part(words, key):
+    inner = ctr(mv_rule(48) + sp(16) + h("h3", words, 22, MAROON, lh="1.3", fb=F(f"vision.part_{key}")))
+    return mv_fl(inner, "25%", "100%", 150, "0 14px 28px 14px")
+mv_vision_inner = (mv_eyebrow("Church Vision", MAROON, fb=F("church.vision_label", upper=True)) + sp(14)
+                   + ctr(h("h2", "A Church that&nbsp;is&hellip;", 30, MAROON, lh="1.2", fb=F("church.vision_lead"))) + sp(32)
+                   + '<div style="margin:0 -14px;">'
+                   + mv_part("A recognized leader in prayer", "prayer") + mv_part("Embodying God&rsquo;s word", "word")
+                   + mv_part("Driving social change", "change") + mv_part("Providing indispensable ministry to communities and families", "ministry")
+                   + CLEAR + "</div>")
+mv_mandate_inner = (mv_eyebrow("Church Mandate", GOLD, fb=F("church.mandate_label", upper=True)) + sp(14) + ctr(mv_rule(48)) + sp(18)
+                    + ctr('<div style="max-width:760px;margin:0 auto;">' + h("h2", "Discipled people, serving people, into love relationship with Jesus&nbsp;Christ", 32, WHITE, lh="1.25", fb=F("church.mandate")) + "</div>"))
+mv_glance_sec = sec(c("Church Vision: one card, one sentence in four parts (four across, stacked on phones)")
+                    + rounded(mv_vision_inner, CREAM, 16, "44px 32px 16px 32px", f"border:1px solid {GOLD};")
+                    + sp(24) + c("Church Mandate")
+                    + rounded(mv_mandate_inner, MAROON, 16, "44px 40px"), pad="0 0 64px")
+
+# 3. Essential beliefs: three statements as label + text rows, then the five statements of belief
+def mv_belief(label, text, key):
+    return (f'<div style="border-top:1px solid {GOLD};">'
+            + mv_fl(h("h3", label, 26, MAROON, fb=F(f"belief.{key}_label")), "26%", "100%", 200, "28px 24px 12px 0")
+            + mv_fl(txt(text, 18, DARK, extra="line-height:1.65;", fb=F(f"belief.{key}", long=True)), "74%", "100%", 280, "28px 0 28px 0") + CLEAR + "</div>")
+def mv_detail(title, body, refs, key, opened=False, last=False):
+    refs_html = f' <em style="color:{TGRAY};">({refs})</em>' if refs else ""
+    summ = f'<summary{F(f"faith.{key}_title")} style="cursor:pointer;padding:20px 8px;font-family:{H};font-size:24px;line-height:1.25;color:{MAROON};">{title}</summary>'
+    bd = f'<div style="padding:0 8px 28px 8px;font-family:{B};font-size:18px;line-height:1.7;color:{DARK};"><span{F(f"faith.{key}", long=True)}>{body}</span>{refs_html}</div>'
+    return f'<details{" open" if opened else ""} style="border-top:1px solid {GOLD};{"border-bottom:1px solid " + GOLD + ";" if last else ""}">{summ}{bd}</details>'
+mv_beliefs = sec(
+    mv_eyebrow("What We Believe", MAROON, fb=F("beliefs.eyebrow", upper=True)) + sp(12)
+    + ctr(h("h2", "Essential Beliefs", 44, MAROON, lh="1.1", fb=F("beliefs.title"))) + sp(20) + mv_rule() + sp(32)
+    + '<div style="max-width:940px;margin:0 auto;">' + mv_belief("Scripture", "First Baptist Church accepts the scriptures of the Old and New Testaments (the Christian Bible) as the inspired record of God&rsquo;s revelatory actions in human history and as the authoritative basis for its doctrine and practices.", "scripture")
+    + mv_belief("Ordinances", "The ordinances of this church are Baptism and the Lord&rsquo;s Supper (Communion/Eucharist). Baptism shall be my immersion. The Lord&rsquo;s Supper is observed monthly or more often if the church so desires.", "ordinances")
+    + mv_belief("Covenant", "First Baptist Church has adopted the following Covenant as a means by which its members may express their intent to accept the Lordship of Jesus the Christ in the life of the church and in the affairs and ministries of daily life and service.", "covenant")
+    + sp(36) + ctr(h("h3", "The full statements", 28, MAROON, fb=F("faith.heading"))) + sp(8)
+    + ctr(txt("Select a heading to read the statement.", 16, TGRAY, extra="text-align:center;", fb=F("faith.hint"))) + sp(20)
+    + c("Five statements of belief: plain details/summary blocks, no script. Replace a statement by editing its text; keep the summary line as the heading.")
+    + mv_detail("Scriptures", "We believe that the Holy Bible was written by divinely inspired individuals and is a perfect treasure of heavenly instruction; that it has God as its author, salvation for its end, and truth without any mixture of error for its matter; that it reveals the principles by which God will judge, and therefore is and shall remain to the end of the world, the true center of Christian union, and the supreme standard by which all human conduct, creeds, and opinions shall be tried.",
+                "Proverbs 2:6; Matthew 4:1-4; John 1:1-5, 14; John 6:35; 2 Timothy 3:16; James 1:18, 2 Peter 1:20-21; 1 John 1:1", "scriptures", opened=True)
+    + mv_detail("The Godhead", "We believe the Scriptures teach there is only one, living and true God, an infinite intelligent Spirit, whose name is &ldquo;<strong>YHWH</strong>&rdquo; (<em>Yahweh</em>), the Maker and Supreme ruler of heaven and earth; inexpressibly glorious in holiness and worthy of all possible honor, confidence, and love; that in the unity of the Godhead there are three, the Father, the Son, and the Holy Spirit; equal in every divine perfection, and executing distinct but harmonious offices in the great work of redemption.",
+                "Matthew 3:16-17; Mark 12:29-30; John 10:25-31, 15:26-27; Galatians 5:22-26", "godhead")
+    + mv_detail("The Fall of Man", "We believe the Scriptures teach that mankind was created in holiness, under the law of God; but by voluntary transgressions, fell from that holy and joyous state; in consequence of which all humans are sinners, and positively inclined to evil. We further believe that the salvation of sinners is wholly by grace, who through the Son of God (Jesus the Christ), by appointment of the Father, freely took on the sins of the world; and that Jesus honored the divine law by His personal obedience, and by His death made a full atonement for our sins, that having risen from the dead, he is enthroned in heaven and is in every way well qualified to be a suitable, compassionate, and all sufficient Savior of the world.",
+                "Genesis 1:26-27; 3:1-7; Psalm 8:3-8; Matthew 10:21-23; Romans 8:28-30; 1 Corinthians 1:18-19; Ephesians 2:8-10; Titus 3:5-7; 1 Peter 1:2", "fall")
+    + mv_detail("The Church", f'<span style="color:{TGRAY};">[The statement of belief about the Church goes here. The current page repeats the Scriptures statement under this heading.]</span>', "", "church")
+    + mv_detail("The World to Come", "We believe the Scriptures teach that the end of the present world is inevitable; that at the last day, Christ himself will descend from Heaven, and raise the dead from the grave for final retribution; that a solemn separation will then take place; that the wicked will be adjudged to endless punishment, and the righteous to endless joy; and that this judgment will fix forever the final state of men in heaven or hell, on principles of righteous.",
+                "Acts 1:11b; Titus 2:13; Revelation 22:20; Matthew 24:43-44; 1 Thessalonians 4:16-17; 2 Thessalonians 1:7b-9; 2 Corinthians 15:55-57; John 14:1-3; John 11:25-26; Matthew 25:31-33", "world", last=True) + "</div>",
+    pad="0")
+
+# 4. Call to action: same two-cell row as the Calendar (text and buttons centered; a script stacks them on phones)
+mv_foot_text = (txt("Worship With Us", 14, GOLD, "bold", extra="letter-spacing:0.18em;text-transform:uppercase;line-height:1.3;", fb=F("cta.eyebrow")) + sp(10)
+                + h("h2", "Come and see this faith lived out", 40, WHITE, lh="1.12", fb=F("cta.heading")) + sp(10)
+                + txt("Join us for worship at 9:00 AM at 9258 Center Street, Manassas, with Sunday School at 11:00 AM. Can&rsquo;t be here? Worship with us live online.", 19, CREAM, extra="line-height:1.5;", fb=F("cta.text", long=True)))
+mv_foot_btns = (cal_btn("Plan a Visit", PLAN_A_VISIT, GOLD, DARK, "cta.button", "cta.button_url") + sp(14)
+                + cal_btn("Watch Live", YT_STREAMS, CREAM, DARK, "cta.button2", "cta.button2_url"))
+mv_foot_inner = T(TR(TD(mv_foot_text, "width:66%;padding:0;", valign="middle", width="66%")
+                     + TD(mv_foot_btns, "width:34%;padding:0 0 0 76px;", valign="middle", width="34%")), width="100%")
+mv_foot = sec(sp(8) + c("Call to action: text and buttons are two cells of one row (centered); on phones a script stacks them") + rounded(mv_foot_inner, MAROON, 20, "116px 76px"), pad="96px 0 72px")
+
+mv_hdr = f"""<!-- =====================================================================
+  FBC VISION & MANDATE PAGE - CMS EMBED  (mockup 2)
+  HOW TO USE: switch the CMS block to Source/HTML view and paste everything below.
+  Inline CSS + tables only (no <style> tags). No pictures. The five statements of belief are plain details/summary blocks
+  (they open and close with no script; if a CMS removes those tags the statements simply show as text).
+  The wording is the church's current page word for word. Items to check are listed in the message that came with this mockup.
+
+{PALETTE}
+====================================================================== -->
+"""
+mv_page = page(c("SECTION 1: Header") + mv_hero + c("SECTION 2: Church Vision and Church Mandate") + mv_glance_sec + c("SECTION 3: Essential beliefs and statements of belief") + mv_beliefs
+               + c("SECTION 4: Call to action") + mv_foot + c("Script: stacks the call-to-action text and buttons on phones (optional; harmless if blocked)") + CTA_JS, mv_hdr, key="mission")
+mv_page = mv_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
+write("mission-vision", mv_page)
 
 # keep the Page Editor's copy of the Highlights tabs script identical to the page's (it replaces older copies on load)
 import json
