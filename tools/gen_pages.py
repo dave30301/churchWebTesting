@@ -1404,7 +1404,7 @@ mv_foot_btns = (cal_btn("Plan a Visit", PLAN_A_VISIT, GOLD, DARK, "cta.button", 
                 + cal_btn("Watch Live", YT_STREAMS, CREAM, DARK, "cta.button2", "cta.button2_url"))
 mv_foot_inner = T(TR(TD(mv_foot_text, "width:66%;padding:0;", valign="middle", width="66%")
                      + TD(mv_foot_btns, "width:34%;padding:0 0 0 76px;", valign="middle", width="34%")), width="100%")
-mv_foot = sec(sp(8) + c("Call to action: text and buttons are two cells of one row (centered); on phones a script stacks them") + rounded(mv_foot_inner, MAROON, 20, "116px 76px"), pad="96px 0 72px")
+mv_foot = sec(sp(8) + c("Call to action: text and buttons are two cells of one row (centered); on phones a script stacks them") + rounded(mv_foot_inner, MAROON, 20, "56px 76px"), pad="96px 0 72px")
 
 mv_hdr = f"""<!-- =====================================================================
   FBC VISION & MANDATE PAGE - CMS EMBED  (mockup 2)
