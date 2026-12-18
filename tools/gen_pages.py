@@ -1343,11 +1343,12 @@ def mv_flow(inner, bg, border, height, width="33.333%", min_w=240, pad="32px 28p
             f'<tr><td valign="top" height="{height + gap}" style="height:{height + gap}px;padding:0 {side}px {gap}px {side}px;">'
             + rounded(inner, bg, 16, pad, border) + "</td></tr></table>")
 
-# 1. Header band
-mv_head_inner = (mv_eyebrow("Who We Are", GOLD, fb=F("hero.eyebrow", upper=True)) + sp(18)
-                 + ctr(h("h1", "Vision &amp; Mandate", 60, WHITE, lh="1.05", fb=F("hero.title"))) + sp(22) + mv_rule() + sp(22)
-                 + ctr(txt("Why First Baptist exists, where God is leading us, and what we believe.", 21, CREAM, extra="line-height:1.5;text-align:center;", fb=F("hero.intro", long=True))))
-mv_hero = sec(rounded(mv_head_inner, DEEP, 20, "72px 40px"), pad="0 0 40px")
+# 1. Introduction. The CMS adds the page title by itself, so there is no title here: just "Who We Are" and one line under it.
+mv_head_inner = (mv_eyebrow("Who We Are", MAROON, fb=F("hero.eyebrow", upper=True)) + sp(16)
+                 + ctr(txt("Why First Baptist exists, where God is leading us, and what we believe.", 27, MAROON, "normal", font=H,
+                           extra="line-height:1.3;text-align:center;max-width:780px;margin:0 auto;", fb=F("hero.intro", long=True)))
+                 + sp(26) + mv_rule())
+mv_hero = sec(mv_head_inner, pad="8px 0 48px")
 
 # 2. Church Vision (one vision in four parts, inside ONE card, led by "A Church that is...") and Church Mandate (the filled card)
 def mv_part(words, key):
@@ -1416,7 +1417,7 @@ mv_hdr = f"""<!-- ==============================================================
 {PALETTE}
 ====================================================================== -->
 """
-mv_page = page(c("SECTION 1: Header") + mv_hero + c("SECTION 2: Church Vision and Church Mandate") + mv_glance_sec + c("SECTION 3: Essential beliefs and statements of belief") + mv_beliefs
+mv_page = page(c("SECTION 1: Introduction (the CMS adds the page title)") + mv_hero + c("SECTION 2: Church Vision and Church Mandate") + mv_glance_sec + c("SECTION 3: Essential beliefs and statements of belief") + mv_beliefs
                + c("SECTION 4: Call to action") + mv_foot + c("Script: stacks the call-to-action text and buttons on phones (optional; harmless if blocked)") + CTA_JS, mv_hdr, key="mission")
 mv_page = mv_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 write("mission-vision", mv_page)
