@@ -1322,7 +1322,7 @@ write("calendar", cal_page)
 
 # =====================================================================================================
 # VISION & MANDATE: a strong header, the Church Vision and Church Mandate,
-# the essential beliefs, and the five statements of belief as open-and-close sections (plain
+# the essential beliefs, and the four statements of belief as open-and-close sections (plain
 # <details>, no script). Same call-to-action footer as the Calendar. Everything is cells and floating tables.
 # =====================================================================================================
 def ctr(html): return f'<div style="text-align:center;">{html}</div>'
@@ -1367,7 +1367,7 @@ mv_glance_sec = sec(c("Church Vision: one card, one sentence in four parts (four
                     + sp(24) + c("Church Mandate")
                     + rounded(mv_mandate_inner, MAROON, 16, "44px 40px"), pad="0 0 64px")
 
-# 3. Essential beliefs: three statements as label + text rows, then the five statements of belief
+# 3. Essential beliefs: three statements as label + text rows, then the four statements of belief
 def mv_belief(label, text, key):
     return (f'<div style="border-top:1px solid {GOLD};">'
             + mv_fl(h("h3", label, 26, MAROON, fb=F(f"belief.{key}_label")), "26%", "100%", 200, "28px 24px 12px 0")
@@ -1385,14 +1385,13 @@ mv_beliefs = sec(
     + mv_belief("Covenant", "First Baptist Church has adopted the following Covenant as a means by which its members may express their intent to accept the Lordship of Jesus the Christ in the life of the church and in the affairs and ministries of daily life and service.", "covenant")
     + sp(36) + ctr(h("h3", "The full statements", 28, MAROON, fb=F("faith.heading"))) + sp(8)
     + ctr(txt("Select a heading to read the statement.", 16, TGRAY, extra="text-align:center;", fb=F("faith.hint"))) + sp(20)
-    + c("Five statements of belief: plain details/summary blocks, no script. Replace a statement by editing its text; keep the summary line as the heading.")
+    + c("Four statements of belief: plain details/summary blocks, no script. Replace a statement by editing its text; keep the summary line as the heading.")
     + mv_detail("Scriptures", "We believe that the Holy Bible was written by divinely inspired individuals and is a perfect treasure of heavenly instruction; that it has God as its author, salvation for its end, and truth without any mixture of error for its matter; that it reveals the principles by which God will judge, and therefore is and shall remain to the end of the world, the true center of Christian union, and the supreme standard by which all human conduct, creeds, and opinions shall be tried.",
                 "Proverbs 2:6; Matthew 4:1-4; John 1:1-5, 14; John 6:35; 2 Timothy 3:16; James 1:18, 2 Peter 1:20-21; 1 John 1:1", "scriptures", opened=True)
     + mv_detail("The Godhead", "We believe the Scriptures teach there is only one, living and true God, an infinite intelligent Spirit, whose name is &ldquo;<strong>YHWH</strong>&rdquo; (<em>Yahweh</em>), the Maker and Supreme ruler of heaven and earth; inexpressibly glorious in holiness and worthy of all possible honor, confidence, and love; that in the unity of the Godhead there are three, the Father, the Son, and the Holy Spirit; equal in every divine perfection, and executing distinct but harmonious offices in the great work of redemption.",
                 "Matthew 3:16-17; Mark 12:29-30; John 10:25-31, 15:26-27; Galatians 5:22-26", "godhead")
     + mv_detail("The Fall of Man", "We believe the Scriptures teach that mankind was created in holiness, under the law of God; but by voluntary transgressions, fell from that holy and joyous state; in consequence of which all humans are sinners, and positively inclined to evil. We further believe that the salvation of sinners is wholly by grace, who through the Son of God (Jesus the Christ), by appointment of the Father, freely took on the sins of the world; and that Jesus honored the divine law by His personal obedience, and by His death made a full atonement for our sins, that having risen from the dead, he is enthroned in heaven and is in every way well qualified to be a suitable, compassionate, and all sufficient Savior of the world.",
                 "Genesis 1:26-27; 3:1-7; Psalm 8:3-8; Matthew 10:21-23; Romans 8:28-30; 1 Corinthians 1:18-19; Ephesians 2:8-10; Titus 3:5-7; 1 Peter 1:2", "fall")
-    + mv_detail("The Church", f'<span style="color:{TGRAY};">[The statement of belief about the Church goes here. The current page repeats the Scriptures statement under this heading.]</span>', "", "church")
     + mv_detail("The World to Come", "We believe the Scriptures teach that the end of the present world is inevitable; that at the last day, Christ himself will descend from Heaven, and raise the dead from the grave for final retribution; that a solemn separation will then take place; that the wicked will be adjudged to endless punishment, and the righteous to endless joy; and that this judgment will fix forever the final state of men in heaven or hell, on principles of righteous.",
                 "Acts 1:11b; Titus 2:13; Revelation 22:20; Matthew 24:43-44; 1 Thessalonians 4:16-17; 2 Thessalonians 1:7b-9; 2 Corinthians 15:55-57; John 14:1-3; John 11:25-26; Matthew 25:31-33", "world", last=True) + "</div>",
     pad="0")
@@ -1410,7 +1409,7 @@ mv_foot = sec(sp(8) + c("Call to action: text and buttons are two cells of one r
 mv_hdr = f"""<!-- =====================================================================
   FBC VISION & MANDATE PAGE - CMS EMBED  (mockup 2)
   HOW TO USE: switch the CMS block to Source/HTML view and paste everything below.
-  Inline CSS + tables only (no <style> tags). No pictures. The five statements of belief are plain details/summary blocks
+  Inline CSS + tables only (no <style> tags). No pictures. The four statements of belief are plain details/summary blocks
   (they open and close with no script; if a CMS removes those tags the statements simply show as text).
   The wording is the church's current page word for word. Items to check are listed in the message that came with this mockup.
 
