@@ -177,7 +177,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   <header class="top">
     <div class="brand">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>
-      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: no-blank-lines-7</span></p></div>
+      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: gallery-featured-8</span></p></div>
     </div>
     <nav class="steps" aria-label="Steps">
       <span class="step on" id="st1"><b>1</b>Paste page</span>
@@ -296,7 +296,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
 
   /* ---------- names shown in the form ---------- */
   var PAGES = { sample: 'Sample page', sermons: 'Sermons', gallery: 'Photo Gallery', forms: 'Forms', pen: 'Pastor\'s Pen', hl: 'Pastor\'s Highlights', cal: 'Church Calendar', youth: 'Youth Ministry' };
-  var GROUPS = { hero: 'Header', latest: 'Latest message', recent: 'Recent messages', sermons: 'Recent messages', cta: 'Call-to-action band', featured: 'Featured album', pens: 'Sundays, newest first', hl: 'Weeks, newest on the left', cal: 'Months, January to December', lib: 'The library list', forms: 'Forms', albums: 'Browse albums',
+  var GROUPS = { hero: 'Header', latest: 'Latest message', recent: 'Recent messages', sermons: 'Recent messages', cta: 'Call-to-action band', featured: 'Featured album', pens: 'Sundays, newest first', hl: 'Weeks, newest on the left', cal: 'Months, January to December', lib: 'The library list', forms: 'Forms', albums: 'Albums (the featured one is first)',
     info: 'Info strip', about: 'About', groups: 'Groups by age', events: 'Coming up', leader: 'Meet the leader', parents: 'For parents', more: 'More for young people' };
   var LISTS = { cal: { group: 'cal', one: 'Month', many: 'months', add: 'Add a month' }, hl: { group: 'hl', one: 'Week', many: 'weeks', add: 'Add a new week at the left' }, pens: { group: 'pens', one: 'Sunday', many: 'Sundays', add: 'Add a new Sunday at the top' }, forms: { group: 'forms', one: 'Form', many: 'forms', add: 'Add a new form at the top' }, sermons: { group: 'recent', one: 'Message', many: 'messages', add: 'Add a new message at the top' },
     albums: { group: 'albums', one: 'Album', many: 'albums', add: 'Add a new album at the top' },
@@ -331,7 +331,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   function byOrder(a, b) { return rank(a) - rank(b) || a.seq - b.seq; }
   function humanize(n) { var s = n.split('.').pop().replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); }
   function labelFor(f) {
-    var base = LABELS[f.name] || humanize(f.name);
+    var base = (f.name === 'title' && f.owner && f.owner.getAttribute('data-fbc-item') === 'albums') ? 'Album name' : (LABELS[f.name] || humanize(f.name));
     if (f.kind === 'img-alt') return base.replace(/ image$/, '') + ' description (alt text)';
     return base;
   }
@@ -472,7 +472,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
         if (hw) hw.setAttribute(hw.hasAttribute('data-cal') ? 'data-cal-label' : 'data-hl-label', n.textContent.trim());
       }
     }
-    else if (f.kind === 'href') { n.setAttribute('href', normHref(raw)); }
+    else if (f.kind === 'href') { n.setAttribute('href', normHref(raw)); if (f.name === 'link' && f.owner) { syncEmbedLink(f.owner); } }
     else if (f.kind === 'img-src') { n.setAttribute('src', raw.trim()); }
     else if (f.kind === 'img-alt') { n.setAttribute('alt', raw); }
     else if (f.kind === 'attr') { n.setAttribute(PEN_ATTRS[f.name][0], raw); }
@@ -592,12 +592,12 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     return wrap;
   }
   function catsRow(item) {
-    var opts = chipOptions(), cur = (item.getAttribute('data-cats') || '').split(/\s+/).filter(Boolean);
+    var opts = chipOptions(), cur = (item.getAttribute(catsAttr(item)) || '').split(/\s+/).filter(Boolean);
     var wrap = mk('div', { class: 'field' });
     wrap.appendChild(mk('label', { text: 'Shows under these filters' }));
     if (!opts.length) {
       var inp = mk('input', { type: 'text', value: cur.join(' '), 'aria-label': 'Filter keys', spellcheck: 'false' });
-      inp.addEventListener('input', function () { item.setAttribute('data-cats', inp.value.trim()); touched(); });
+      inp.addEventListener('input', function () { item.setAttribute(catsAttr(item), inp.value.trim()); touched(); });
       wrap.appendChild(inp); return wrap;
     }
     var box = mk('div', { class: 'cats' });
@@ -606,14 +606,14 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
       cb.checked = cur.indexOf(o.key) > -1;
       cb.addEventListener('change', function () {
         var now = opts.filter(function (x, i) { return box.querySelectorAll('input')[i].checked; }).map(function (x) { return x.key; });
-        item.setAttribute('data-cats', now.join(' ')); touched();
+        item.setAttribute(catsAttr(item), now.join(' ')); touched();
       });
       box.appendChild(mk('label', {}, [cb, o.label]));
     });
     wrap.appendChild(box);
     var hint = mk('div', { class: 'hint' });
     function setHint() {
-      var none = !(item.getAttribute('data-cats') || '').trim();
+      var none = !(item.getAttribute(catsAttr(item)) || '').trim();
       hint.className = 'hint' + (none ? ' bad' : '');
       hint.textContent = none ? 'No filter picked yet. This card will only appear under "All".' : 'Pick every filter this should appear under. "All" always shows everything.';
     }
@@ -628,7 +628,8 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     }
     var t = fieldIn(item, 'title') || fieldIn(item, 'name') || fieldIn(item, 'label'), d = fieldIn(item, 'date');
     var title = t ? readField(t) : 'Item';
-    return d && readField(d) ? title + '  ·  ' + readField(d) : title;
+    title = d && readField(d) ? title + '  ·  ' + readField(d) : title;
+    return item.hasAttribute('data-firstlook') ? title + '  ·  First Look' : title;
   }
   /* ---------- Pastor's Highlights weeks ---------- */
   var HL_EMPTY = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;margin:0;"><tr><td style="padding:20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;margin:0;"><tr><td align="center" valign="middle" bgcolor="#F2F2F2" style="background-color:#F2F2F2;border:2px dashed #C9A55C;border-radius:12px;padding:48px 24px;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.5;color:#666666;text-align:center;">[PASTOR’S HIGHLIGHTS: add this week’s highlights here. In the Page Editor, open this week and paste or pick the highlights HTML.]</td></tr></table></td></tr></table>';
@@ -1133,6 +1134,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
       bar.appendChild(mk('span', { class: 'note', text: 'Newest first. The page re-flows the other cards for you.' }));
     }
     box.appendChild(bar);
+    if (l.name === 'albums') { box.appendChild(mk('div', { class: 'hint', text: 'The album marked Featured is the big one at the top of the page. To feature a different one, open it and choose \u201cMake this the featured album\u201d: the two swap places, and the featured one is left out of Browse Recent Albums.' })); }
     l.items.forEach(function (item, i) { box.appendChild(renderItem(l, item, i)); });
     return box;
   }
@@ -1143,14 +1145,15 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     itemTitleEls.push({ el: titleEl, item: item });
     var tools = mk('span', { class: 'tools' });
     function stop(fn) { return function (e) { e.preventDefault(); e.stopPropagation(); fn(); }; }
-    if (!l.fixed) {
-      tools.appendChild(mk('button', { class: 'btn small ghost', type: 'button', text: '↑', title: 'Move up', 'aria-label': 'Move up', disabled: i === 0, onclick: stop(function () { moveItem(l, i, -1); }) }));
+    if (!l.fixed && !isFeat(item)) {
+      tools.appendChild(mk('button', { class: 'btn small ghost', type: 'button', text: '↑', title: 'Move up', 'aria-label': 'Move up', disabled: i === (l.items.length && isFeat(l.items[0]) ? 1 : 0), onclick: stop(function () { moveItem(l, i, -1); }) }));
       tools.appendChild(mk('button', { class: 'btn small ghost', type: 'button', text: '↓', title: 'Move down', 'aria-label': 'Move down', disabled: i === l.items.length - 1, onclick: stop(function () { moveItem(l, i, 1); }) }));
       tools.appendChild(mk('button', { class: 'btn small ghost', type: 'button', text: 'Duplicate', onclick: stop(function () { duplicateItem(l, i); }) }));
       tools.appendChild(mk('button', { class: 'btn small ghost danger', type: 'button', text: 'Remove', onclick: stop(function () { removeItem(l, i); }) }));
     }
     var sm = mk('summary', {}, [mk('span', { class: 'num', text: String(i + 1) }), titleEl]);
     if (item._new) sm.appendChild(mk('span', { class: 'badge', text: 'New' }));
+    if (isFeat(item)) sm.appendChild(mk('span', { class: 'badge', text: '\u2605 Featured' }));
     sm.appendChild(tools);
     det.appendChild(sm);
     var body = mk('div', { class: 'item-body' });
@@ -1160,7 +1163,8 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
       if (f.kind === 'img-alt' || skip[f.id]) return;
       body.appendChild(fieldRow(f));
     });
-    if (item.hasAttribute('data-cats')) body.appendChild(catsRow(item));
+    if (item.hasAttribute(catsAttr(item))) body.appendChild(catsRow(item));
+    if (l.name === 'albums') { body.appendChild(featuredRow(item)); body.appendChild(firstLookRow(item)); }
     if (l.name === 'hl') body.appendChild(hlItemUi(l, item));
     if (l.name === 'cal') body.appendChild(calItemUi(l, item));
     if (l.name === 'pens') {
@@ -1189,7 +1193,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     });
   }
   function addItem(l) {
-    var first = l.items[0]; if (!first) return;
+    var first = l.name === 'albums' ? l.items.filter(function (x) { return !isFeat(x); })[0] : l.items[0]; if (!first) return;
     var c = newItemFrom(first);
     // blank text so nothing from the copied card is left behind by accident
     $$('[data-fbc]', c).forEach(function (n) {
@@ -1203,23 +1207,25 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
       var nm = im.getAttribute('data-fbc-img'), src = im.getAttribute('src') || '';
       if (/^img\d?$/.test(nm) && /\/Pen_[^\/]*$/.test(src)) im.setAttribute('src', src.replace(/[^\/]+$/, 'Pen_YYYY-MM-DD_' + (nm === 'img2' ? 'img2' : 'img') + '.jpg'));
     });   // search still finds a new card by its title and description
-    if (c.hasAttribute('data-cats')) c.setAttribute('data-cats', '');   // a new card starts with no filter picked, so it is never mis-filed by accident
+    if (c.hasAttribute('data-cats')) c.setAttribute('data-cats', '');
+    if (c.hasAttribute('data-firstlook')) { c.removeAttribute('data-firstlook'); $$('[data-fbc-slot]', c).forEach(function (sl) { sl.innerHTML = ''; }); }   // a new album starts without the First Look label   // a new card starts with no filter picked, so it is never mis-filed by accident
     first.parentNode.insertBefore(c, first);
     added++; structChanges++;
     rescanAfter(c, true);
   }
   function duplicateItem(l, i) {
-    var src = l.items[i], c = src.cloneNode(true); c._new = true;
+    var src = l.items[i]; if (isFeat(src)) return;
+    var c = src.cloneNode(true); c._new = true;
     src.parentNode.insertBefore(c, src.nextSibling);
     added++; structChanges++; rescanAfter(c, true);
   }
   function removeItem(l, i) {
-    var it = l.items[i];
+    var it = l.items[i]; if (isFeat(it)) return;
     if (it.parentNode) { stripCardComments(it); it.parentNode.removeChild(it); }
     removed++; structChanges++; rescanAfter(null, false);
   }
   function moveItem(l, i, d) {
-    var a = l.items[i], b = l.items[i + d]; if (!a || !b) return;
+    var a = l.items[i], b = l.items[i + d]; if (!a || !b || isFeat(a) || isFeat(b)) return;
     if (d < 0) b.parentNode.insertBefore(a, b); else b.parentNode.insertBefore(a, b.nextSibling);
     structChanges++; rescanAfter(a, false);
   }
@@ -1463,6 +1469,143 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     });
     return res;
   }
+  /* ---------- Photo gallery: featured album, First Look label, clickable slideshows ---------- */
+  /*EMB_JS_START*/var EMB_SCRIPT = "(function () {\n  // fbcEmbedLinks: the transparent link over each album slideshow. The page already positions it; this script only makes sure\n  // it sits on top of the slideshow and is exactly its size (a CMS may remove saved styles, but keeps styles set by a script).\n  // Written without angle brackets, ampersands or backslashes so CMS editors cannot damage it.\n  function fit() {\n    var list = document.querySelectorAll('a[data-fbc-embed-link]');\n    for (var i = 0; i !== list.length; i++) {\n      var a = list[i];\n      var box = a.parentNode;\n      var frame = box.getElementsByTagName('iframe')[0];\n      if (window.getComputedStyle(box).position === 'static') { box.style.position = 'relative'; }\n      if (window.getComputedStyle(a).position !== 'absolute') { a.style.position = 'absolute'; a.style.top = '0px'; a.style.left = '0px'; }\n      if (frame) {\n        a.style.width = frame.offsetWidth + 'px';\n        a.style.height = frame.offsetHeight + 'px';\n      }\n    }\n  }\n  fit();\n  window.addEventListener('load', fit);\n  window.addEventListener('resize', fit);\n  setTimeout(fit, 600);\n})();";/*EMB_JS_END*/
+  /*FL_START*/var FL_CARD = "<div style=\"padding:8px 0 0px 0;\"><table role=\"presentation\" width=\"auto\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:auto;border-collapse:separate;border-radius:999px;\"><tr><td nowrap=\"nowrap\" bgcolor=\"#C9A55C\" style=\"background-color:#C9A55C;border-radius:999px;padding:4px 12px;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;line-height:1.3;color:#171717;\">First Look &middot; more to come</td></tr></table></div>", FL_FEAT = "<div style=\"padding:8px 0 12px 0;\"><table role=\"presentation\" width=\"auto\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:auto;border-collapse:separate;border-radius:999px;\"><tr><td nowrap=\"nowrap\" bgcolor=\"#C9A55C\" style=\"background-color:#C9A55C;border-radius:999px;padding:4px 12px;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;line-height:1.3;color:#171717;\">First Look &middot; more to come</td></tr></table><div style=\"margin:0;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:15px;font-weight:normal;color:#666666;line-height:1.4;padding-top:6px;\">A First Look: these are the highlights. The rest of the photos are still being reviewed and will be added soon.</div></div>";/*FL_END*/
+  function isFeat(item) { return !!item && item.hasAttribute('data-featured'); }
+  function catsAttr(item) { return isFeat(item) ? 'data-feat-cats' : 'data-cats'; }   // the featured album keeps its filters here, so the page's filter script never hides it
+  function albumParts(item) {
+    return { title: item.querySelector('[data-fbc="title"]'), date: item.querySelector('[data-fbc="date"]'), photos: item.querySelector('[data-fbc="photos"]'),
+      frame: item.querySelector('[data-fbc-lr]'), links: $$('[data-fbc-href="link"]', item), over: item.querySelector('[data-fbc-embed-link]'), slot: item.querySelector('[data-fbc-slot="firstlook"]') };
+  }
+  function syncEmbedLink(item) {   // the transparent link over the slideshow always goes where the album link goes
+    var p = albumParts(item);
+    if (p.over && p.links[0]) { p.over.setAttribute('href', p.links[0].getAttribute('href') || '#'); }
+  }
+  function paintFirstLook(item) {
+    var p = albumParts(item);
+    if (p.slot) { p.slot.innerHTML = item.hasAttribute('data-firstlook') ? (isFeat(item) ? FL_FEAT : FL_CARD) : ''; }
+  }
+  function setFirstLook(item, on) {
+    if (on) { item.setAttribute('data-firstlook', '1'); } else { item.removeAttribute('data-firstlook'); }
+    paintFirstLook(item); structChanges++; refreshItemTitles(); touched();
+  }
+  function albumTime(text) {   // a sortable number from "August 16, 2026" or "December 2025"; unknown dates sort as newest
+    var s = String(text || ''), y = /(?:^|[^0-9])(20\d\d)(?![0-9])/.exec(s), mo = monthWord(s), dm = /(?:^|[^0-9])(\d{1,2})(?![0-9])/.exec(s.replace(/20\d\d/, ''));
+    if (!y || mo < 0) { return Infinity; }
+    return +y[1] * 10000 + (mo + 1) * 100 + (dm ? +dm[1] : 0);
+  }
+  function snap(item) {
+    var p = albumParts(item), t = function (n) { return n ? n.textContent : ''; };
+    return { title: t(p.title), date: t(p.date), photos: t(p.photos), src: p.frame ? p.frame.getAttribute('src') : '', href: p.links[0] ? p.links[0].getAttribute('href') : '', cats: item.getAttribute(catsAttr(item)) || '', first: item.hasAttribute('data-firstlook') };
+  }
+  function put(item, d) {
+    var p = albumParts(item);
+    if (p.title) { p.title.textContent = d.title; }
+    if (p.date) { p.date.textContent = d.date; }
+    if (p.photos) { p.photos.textContent = d.photos; }
+    if (p.frame) { p.frame.setAttribute('src', d.src); }
+    p.links.forEach(function (a) { a.setAttribute('href', d.href); });
+    item.setAttribute(catsAttr(item), d.cats);
+    if (d.first) { item.setAttribute('data-firstlook', '1'); } else { item.removeAttribute('data-firstlook'); }
+    paintFirstLook(item); syncEmbedLink(item);
+  }
+  function placeByDate(card) {   // put a card back into Browse Recent Albums, newest first
+    var t = albumTime(albumParts(card).date ? albumParts(card).date.textContent : ''), ref = null;
+    var cards = $$('[data-fbc-item="albums"]', S.doc.body).filter(function (x) { return !isFeat(x) && x !== card; });
+    for (var i = 0; i < cards.length; i++) {
+      var d = albumParts(cards[i]).date;
+      if (albumTime(d ? d.textContent : '') < t) { ref = cards[i]; break; }
+    }
+    stripCardComments(card);
+    if (ref) { ref.parentNode.insertBefore(card, ref); }
+    else if (cards.length) { var last = cards[cards.length - 1]; last.parentNode.insertBefore(card, last.nextSibling); }
+  }
+  function setFeatured(item) {
+    var cur = null;
+    $$('[data-fbc-item="albums"]', S.doc.body).forEach(function (x) { if (isFeat(x)) { cur = x; } });
+    if (!cur || cur === item || isFeat(item)) { return; }
+    var was = snap(cur), now = snap(item);
+    put(cur, now); put(item, was);
+    placeByDate(item);
+    structChanges++;
+    rescanAfter(cur, true);
+    toast('\u201c' + now.title + '\u201d is now the featured album. \u201c' + was.title + '\u201d went back into Browse Recent Albums.');
+  }
+  function featuredRow(item) {
+    var wrap = mk('div', { class: 'field' }), on = isFeat(item);
+    wrap.appendChild(mk('label', { text: 'Featured album' }));
+    var rb = mk('input', { type: 'radio', name: 'fbc-featured', checked: on });
+    rb.addEventListener('change', function () { if (rb.checked) { setFeatured(item); } });
+    wrap.appendChild(mk('div', { class: 'cats' }, [mk('label', {}, [rb, on ? 'This is the featured album' : 'Make this the featured album'])]));
+    wrap.appendChild(mk('div', { class: 'hint', text: on ? 'Shown large at the top of the page. To change it, open another album and choose \u201cMake this the featured album\u201d.' : 'Shown large at the top of the page and left out of Browse Recent Albums. The current featured album goes back into the list.' }));
+    return wrap;
+  }
+  function firstLookRow(item) {
+    var wrap = mk('div', { class: 'field' });
+    wrap.appendChild(mk('label', { text: 'First Look' }));
+    var cb = mk('input', { type: 'checkbox', checked: item.hasAttribute('data-firstlook') });
+    cb.addEventListener('change', function () { setFirstLook(item, cb.checked); });
+    wrap.appendChild(mk('div', { class: 'cats' }, [mk('label', {}, [cb, 'Only a few highlight photos so far'])]));
+    wrap.appendChild(mk('div', { class: 'hint', text: 'Adds a gold \u201cFirst Look \u00b7 more to come\u201d label so visitors know these are highlights and the rest of the photos are still being reviewed. Untick it when the whole album is ready.' }));
+    return wrap;
+  }
+  // A saved gallery page is brought up to date when loaded: the old separate "Featured album" section becomes one of the albums,
+  // every slideshow gets the transparent link over it, every album gets its First Look marker, and the link script is added.
+  function upgradeGallery(doc) {
+    var root = doc.body.querySelector('[data-fbc-page]');
+    if (!root || root.getAttribute('data-fbc-page') !== 'gallery') { return ''; }
+    var did = [];
+    var fe = doc.body.querySelector('[data-fbc-lr="featured.embed"]');
+    if (fe && !doc.body.querySelector('[data-featured]')) {
+      var lk = doc.body.querySelector('[data-fbc-href="featured.link"]'), mt = doc.body.querySelector('[data-fbc="featured.title"]');
+      var headTbl = lk ? lk.closest('table') : null, metaDiv = mt ? mt.closest('div') : null;
+      if (headTbl && metaDiv && headTbl.parentNode === fe.parentNode && metaDiv.parentNode === fe.parentNode) {
+        var w = doc.createElement('div');
+        w.setAttribute('data-fbc-item', 'albums'); w.setAttribute('data-featured', '1'); w.setAttribute('data-feat-cats', '');
+        fe.parentNode.insertBefore(w, headTbl);
+        var n = headTbl;
+        while (n) { var nx = n.nextSibling; w.appendChild(n); if (n === fe) { break; } n = nx; }
+        $$('[data-fbc^="featured."]', w).forEach(function (x) { x.setAttribute('data-fbc', x.getAttribute('data-fbc').slice(9)); });
+        $$('[data-fbc-href="featured.link"]', w).forEach(function (x) { x.setAttribute('data-fbc-href', 'link'); });
+        $$('[data-fbc-lr="featured.embed"]', w).forEach(function (x) { x.setAttribute('data-fbc-lr', 'embed'); });
+        did.push('featured');
+      }
+    }
+    $$('[data-fbc-item="albums"]', doc.body).forEach(function (item) {
+      var frame = item.querySelector('[data-fbc-lr]');
+      if (frame && !frame.parentNode.hasAttribute('data-fbc-embed')) {
+        var box = doc.createElement('div'); box.setAttribute('data-fbc-embed', '1'); box.setAttribute('style', 'position:relative;max-width:100%;');
+        frame.parentNode.insertBefore(box, frame); box.appendChild(frame);
+        var ln = item.querySelector('[data-fbc-href="link"]'), a = doc.createElement('a');
+        a.setAttribute('data-fbc-embed-link', '1'); a.setAttribute('href', ln ? (ln.getAttribute('href') || '#') : '#');
+        a.setAttribute('title', 'Open the full album'); a.setAttribute('aria-label', 'Open the full album');
+        a.setAttribute('style', 'position:absolute;top:0;left:0;width:100%;height:100%;');
+        box.appendChild(a);
+        did.push('link');
+      }
+      if (!item.querySelector('[data-fbc-slot]')) {
+        var ph = item.querySelector('[data-fbc="photos"]'), md = ph ? ph.closest('div') : null;
+        if (md && md.parentNode) { var sl = doc.createElement('div'); sl.setAttribute('data-fbc-slot', 'firstlook'); md.parentNode.insertBefore(sl, md.nextSibling); did.push('slot'); }
+      }
+      if (item.tagName === 'TABLE') {   // a little more height in each card, for the First Look label
+        var td = item.querySelector('td');
+        if (td && td.getAttribute('height') === '359') { td.setAttribute('height', '372'); td.style.height = '372px'; did.push('height'); }
+      }
+    });
+    if (EMB_SCRIPT && root.querySelector('[data-fbc-embed-link]')) {
+      var have = null;
+      $$('script', doc.body).forEach(function (sc) { if (sc.textContent.indexOf('fbcEmbedLinks') > -1) { have = sc; } });
+      if (have) { if (have.textContent.trim() !== EMB_SCRIPT.trim()) { have.textContent = '\n' + EMB_SCRIPT + '\n'; did.push('script'); } }
+      else {
+        var ns = doc.createElement('script'); ns.textContent = '\n' + EMB_SCRIPT + '\n';
+        var fsc = null;
+        $$('script', doc.body).forEach(function (sc) { if (sc.textContent.indexOf('a[data-filter]') > -1) { fsc = sc; } });
+        if (fsc) { fsc.parentNode.insertBefore(ns, fsc.nextSibling); did.push('script'); }
+      }
+    }
+    return did.join(' ');
+  }
   function load(html, fromDraft) {
     var msg = $('#pasteMsg'); msg.textContent = '';
     html = (html || '').trim();
@@ -1470,9 +1613,10 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     var doc = parseHtml(html);
     var root = doc.body.querySelector('[data-fbc-page]');
     S = { doc: doc, pageKey: root ? root.getAttribute('data-fbc-page') : '', fields: [], lists: {}, listOrder: [] };
-    var penScript = upgradePenScript(doc), hlFixed = repairHl(doc), footSwapped = upgradeCalFooter(doc), sermonsFixed = upgradeSermonsLatest(doc), coverScript = upgradeVideoCover(doc), eqScript = upgradeEqualize(doc), padFixed = upgradeCellPadding(doc), spaceMarked = markSpace(doc), ctaScript = upgradeCtaScript(doc), hlScript = upgradeHlScript(doc) || upgradeCalScript(doc);
+    var penScript = upgradePenScript(doc), hlFixed = repairHl(doc), footSwapped = upgradeCalFooter(doc), sermonsFixed = upgradeSermonsLatest(doc), coverScript = upgradeVideoCover(doc), eqScript = upgradeEqualize(doc), padFixed = upgradeCellPadding(doc), spaceMarked = markSpace(doc), ctaScript = upgradeCtaScript(doc), hlScript = upgradeHlScript(doc) || upgradeCalScript(doc), galleryFixed = upgradeGallery(doc);
     var sc = scan(doc); S.fields = sc.fields; S.lists = sc.lists; S.listOrder = sc.listOrder;
     S.counts = counts(html); structChanges = 0; added = 0; removed = 0;
+    if (galleryFixed) { S.counts = counts(serialize(doc)); }   // the brought-up-to-date page is the baseline for the checks
     $('#pageName').textContent = PAGES[S.pageKey] || 'Your page';
     var nItems = S.listOrder.reduce(function (n, k) { return n + S.lists[k].items.length; }, 0);
     $('#pageMeta').textContent = S.fields.length + ' fields' + (nItems ? ' · ' + nItems + ' cards' : '') + (fromDraft ? ' · restored draft' : '');
@@ -1480,6 +1624,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     if (hlFixed) { toast('Some of this page\u2019s invisible week labels were missing (the CMS probably removed them), so they were put back. Tab names are editable again.'); }
     if (hlScript === 'upgraded') { $('#pageMeta').textContent += ' · tabs script updated'; if (!hlFixed) toast('The tabs script on this page was an older version, so it was updated. Paste the updated HTML back into your CMS.'); }
     if (padFixed) { $('#pageMeta').textContent += ' \u00b7 cell padding fixed'; }
+    if (galleryFixed) { $('#pageMeta').textContent += ' \u00b7 gallery updated'; toast('This gallery page was brought up to date: any album can now be the featured one, albums can carry a First Look label, and clicking a slideshow opens the full album. Paste the updated HTML back into your CMS.'); }
     if (eqScript) { $('#pageMeta').textContent += ' \u00b7 card heights script updated'; }
     if (coverScript) { $('#pageMeta').textContent += ' \u00b7 video cover script ' + coverScript; }
     if (sermonsFixed === 'updated') { $('#pageMeta').textContent += ' \u00b7 latest message card updated'; toast('This sermons page was brought up to date (message card changes, and the recent-message cards now stay three across in a narrower column). Paste the updated HTML back into your CMS.'); }

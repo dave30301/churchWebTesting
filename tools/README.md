@@ -12,6 +12,15 @@ Outputs per page: `fbc-<page>-embed.html` (full instructions in comments) and
 To change albums, edit the `FEATURED` and `ALBUMS` lists near the bottom of `gen_pages.py`
 (title, date, photo count, Lightroom share id, adobe.ly link; newest first) and re-run.
 
+**Featured album, First Look, clickable slideshows.** The featured album is just one of the albums (it carries
+`data-featured` and `data-feat-cats`, so the filter script never hides it). In the Page Editor, open any album and
+choose "Make this the featured album": the two swap places and the old featured one goes back into Browse Recent
+Albums in date order. Each album also has a "First Look" tick (`data-firstlook`) that shows a gold "First Look · more
+to come" label while only a few highlight photos are up. Every slideshow has a transparent link over it
+(`data-fbc-embed-link`, kept in place by the `fbcEmbedLinks` script) because a click inside an embedded slideshow never
+reaches the page. In `gen_pages.py`, `firstlook=True` on an album (or on `FEATURED`) turns the label on. The editor
+upgrades an older saved gallery page when it loads (`upgradeGallery`).
+
 **Gallery filters** are script-driven (verified with `cms-script-test.html`: this CMS keeps `<script>` and `data-`
 attributes but strips `<style>` blocks and inline `onclick`). Each album in `ALBUMS` has `cats="worship events"`
 (space-separated keys); chip keys live in the `chips([...])` call. A card shows when its `cats` contains the chip key.

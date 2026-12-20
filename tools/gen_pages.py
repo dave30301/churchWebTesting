@@ -512,7 +512,8 @@ GALLERY_COVER = "https://fbcmanassas.org/files/PhotographyLogo2-1.jpg"
 PORTFOLIO_URL = "https://fbcphotography.myportfolio.com/home"
 PHOTO_EMAIL = "fbcphotodirectory@gmail.com"
 # Featured album (big Lightroom slideshow). share = the id in the Lightroom embed URL.
-FEATURED = dict(title="FBC Day Cruise", date="September 5, 2026", photos=173,
+# Add firstlook=True to any album (or to FEATURED) that so far shows only a few highlight photos.
+FEATURED = dict(title="FBC Day Cruise", cats="events", date="September 5, 2026", photos=173,
                 share="0c3cfd1047b241a8ac602f75972b7bf9", link="https://adobe.ly/4cX63Rn")
 # Newest first. Each album becomes one card with its own Lightroom slideshow.
 ALBUMS = [
@@ -529,6 +530,49 @@ ALBUMS = [
 def lr(share, fb=""):
     return f'<iframe src="https://lightroom.adobe.com/embed/shares/{share}/slideshow?background_color=%232D2D2D&amp;color=%23999999"{fb} style="max-width:100%;"></iframe>'
 
+# "First Look": an album that so far shows only a few highlight photos while the rest are still being reviewed.
+FIRSTLOOK_WORDS = "First Look &middot; more to come"
+FIRSTLOOK_NOTE = "A First Look: these are the highlights. The rest of the photos are still being reviewed and will be added soon."
+def firstlook_html(featured=False):
+    pill = T(TR(f'<td nowrap="nowrap" bgcolor="{GOLD}" style="background-color:{GOLD};border-radius:999px;padding:4px 12px;font-family:{B};font-size:11px;font-weight:bold;'
+                f'letter-spacing:0.08em;text-transform:uppercase;line-height:1.3;color:{DARK};">{FIRSTLOOK_WORDS}</td>'), width="auto", style="border-radius:999px;")
+    note = txt(FIRSTLOOK_NOTE, 15, TGRAY, extra="line-height:1.4;padding-top:6px;") if featured else ""
+    return f'<div style="padding:8px 0 {12 if featured else 0}px 0;">{pill}{note}</div>'
+def fl_slot(on, featured=False):
+    """An empty marker the Page Editor fills with the First Look label (and empties again)."""
+    return f'<div data-fbc-slot="firstlook">{firstlook_html(featured) if on else ""}</div>'
+FL_ATTR = ' data-firstlook="1"'
+def lr_box(share, href, fb=""):
+    """The slideshow with a transparent link laid over it: clicking the pictures opens the full album. (A click inside an
+    embedded slideshow never reaches the page, so the link has to sit on top of it.)"""
+    return (f'<div data-fbc-embed="1" style="position:relative;max-width:100%;">{lr(share, fb)}'
+            f'<a data-fbc-embed-link="1" href="{href}" title="Open the full album" aria-label="Open the full album" style="position:absolute;top:0;left:0;width:100%;height:100%;"></a></div>')
+EMB_JS = """<script>
+(function () {
+  // fbcEmbedLinks: the transparent link over each album slideshow. The page already positions it; this script only makes sure
+  // it sits on top of the slideshow and is exactly its size (a CMS may remove saved styles, but keeps styles set by a script).
+  // Written without angle brackets, ampersands or backslashes so CMS editors cannot damage it.
+  function fit() {
+    var list = document.querySelectorAll('a[data-fbc-embed-link]');
+    for (var i = 0; i !== list.length; i++) {
+      var a = list[i];
+      var box = a.parentNode;
+      var frame = box.getElementsByTagName('iframe')[0];
+      if (window.getComputedStyle(box).position === 'static') { box.style.position = 'relative'; }
+      if (window.getComputedStyle(a).position !== 'absolute') { a.style.position = 'absolute'; a.style.top = '0px'; a.style.left = '0px'; }
+      if (frame) {
+        a.style.width = frame.offsetWidth + 'px';
+        a.style.height = frame.offsetHeight + 'px';
+      }
+    }
+  }
+  fit();
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', fit);
+  setTimeout(fit, 600);
+})();
+</script>"""
+
 
 
 cover = (f'<img src="{GALLERY_COVER}"{FI("hero.cover")} alt="Photography ministry logo" width="1500" height="1500" '
@@ -544,24 +588,29 @@ g_hero = section(TR(TD(
     + CLEAR + c("Script: centers the header text beside the logo on wide screens (optional; harmless if blocked)") + HERO_JS)), pad="16px 0 0")
 
 feat_head = T(TR(TD(f'<h2 style="margin:0;padding:8px 0 4px 0;font-family:{H};font-size:36px;font-weight:normal;line-height:1.15;color:{MAROON};">Featured Album</h2>', valign="middle"),
-                 TD(link("Open full album &rarr;", FEATURED["link"], f"margin:0;padding:0;font-family:{B};font-size:17px;font-weight:bold;color:{MAROON};", FH("featured.link")),
+                 TD(link("Open full album &rarr;", FEATURED["link"], f"margin:0;padding:0;font-family:{B};font-size:17px;font-weight:bold;color:{MAROON};", FH("link")),
                     valign="middle", align="right", style="text-align:right;")))
+feat_attrs = FITEM("albums") + ' data-featured="1" data-feat-cats="' + FEATURED["cats"] + '"' + (FL_ATTR if FEATURED.get("firstlook") else "")
+feat_block = (f"<div{feat_attrs}>" + feat_head
+              + txt(SPANS([("title", FEATURED["title"]), ("date", FEATURED["date"]), f'<span{F("photos")}>{FEATURED["photos"]}</span> Photos']), 17, TGRAY)
+              + fl_slot(FEATURED.get("firstlook"), True)
+              + c("Lightroom embed: featured album (Lightroom > Share > Embed > copy the share id into the src). The Page Editor can make any album the featured one.")
+              + lr_box(FEATURED["share"], FEATURED["link"], FL("embed")) + "</div>")
 g_feat = sec(c("Filter chips: each has data-filter=KEY; a card shows when its data-cats contains KEY (script at the end of the albums section)") + chips([("All", "all"), ("Worship", "worship"), ("Youth", "youth"), ("Events", "events"), ("Missions", "missions"), ("Baptisms", "baptisms")], ident="fbcFilters", scroll=True)
-             + feat_head
-             + txt(SPANS([("featured.title", FEATURED["title"]), ("featured.date", FEATURED["date"]), f'<span{F("featured.photos")}>{FEATURED["photos"]}</span> Photos']), 17, TGRAY)
-             + c("Lightroom embed: featured album (Lightroom > Share > Embed > copy the share id into the src)") + lr(FEATURED["share"], FL("featured.embed")), pad="0")
+             + feat_block, pad="0")
 
 def album(a):
-    inner = (lr(a["share"], FL("embed")) + sp(16)
+    inner = (lr_box(a["share"], a["link"], FL("embed")) + sp(16)
              + title_block(txt(a["title"], 22, MAROON, "600", H, "line-height:1.2;", fb=F("title"))) + sp(8)
-             + txt(SPANS([("date", a["date"]), f'<span{F("photos")}>{a["photos"]}</span> photos']), 15, TGRAY) + sp(12)
+             + txt(SPANS([("date", a["date"]), f'<span{F("photos")}>{a["photos"]}</span> photos']), 15, TGRAY) + fl_slot(a.get("firstlook")) + sp(12)
              + link("View album &rarr;", a["link"], f"font-family:{B};font-size:16px;font-weight:bold;color:{MAROON};", FH("link")))
-    return flow_card(inner, height=347, gap=12, cats=a["cats"], item=FITEM("albums"))
+    return flow_card(inner, height=360, gap=12, cats=a["cats"], item=FITEM("albums") + (FL_ATTR if a.get("firstlook") else ""))
 g_albums = sec(T(TR(TD(h("h2", '<a id="albums" name="albums"></a>Browse Recent Albums', 36, MAROON), valign="middle"), TD("&nbsp;", valign="middle", align="right"))) + sp(12)
                + c("Album grid: newest first; cards re-flow automatically") + flow([album(a) for a in ALBUMS], "album")
                + '<div id="fbcNoAlbums"></div>'
                + c("Email script: clicking an email link copies the address and shows it (optional; without it the links open the mail app)") + MAIL_JS
-    + c("Filter script: needs a CMS that keeps <script> tags (no style block or inline handlers needed)") + FILTER_JS, bg=LGRAY, pad="12px 0 0")
+    + c("Filter script: needs a CMS that keeps <script> tags (no style block or inline handlers needed)") + FILTER_JS
+    + c("Link script: keeps the transparent link over each slideshow in place (optional; harmless if blocked)") + EMB_JS, bg=LGRAY, pad="12px 0 0")
 
 cta_col = fl_col
 cta_text = (h("h2", "Were you at an event?", 40, WHITE, fb=F("cta.heading")) + sp(12)
@@ -588,6 +637,11 @@ ghdr = f"""<!-- ================================================================
   paste it right under the "NEWEST ALBUM FIRST" comment, then change the Lightroom share id in the
   iframe src, the title, the date/photo count and the "View album" link. The other cards re-flow on
   their own. Delete the last card now and then to keep the list short.
+  FEATURED ALBUM: any album can be the big one at the top. In the Page Editor, open the album and choose "Make this the featured
+  album"; the old featured album moves back into Browse Recent Albums (in date order) and the new one leaves it.
+  FIRST LOOK: an album that so far shows only a few highlight photos can carry a gold "First Look - more to come" label
+  (Page Editor: tick "First Look" on the album). Untick it when the whole album is ready.
+  CLICKABLE SLIDESHOWS: a transparent link lies over every slideshow, so clicking the pictures opens the full album.
   FILTERS: each card carries data-cats="worship events" (space-separated keys). Each chip carries
   data-filter="key"; clicking it shows only cards whose data-cats contains that key ("all" shows everything)
   and scrolls to the albums. To tag a new album, set its data-cats. To add a chip, copy one in the chip row,
@@ -1436,4 +1490,7 @@ _d = re.sub(r"/\*VC_JS_START\*/.*?/\*VC_JS_END\*/", lambda m: "/*VC_JS_START*/va
 _cf = cal_foot.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 _cf = re.sub(r"<!--.*?-->\s*", "", _cf, flags=re.S).strip()
 _d = re.sub(r"/\*CAL_FOOT_START\*/.*?/\*CAL_FOOT_END\*/", lambda m: "/*CAL_FOOT_START*/var CAL_FOOT = " + json.dumps(_cf) + ";/*CAL_FOOT_END*/", _d, count=1, flags=re.S)
+_eb = EMB_JS[len("<script>"):-len("</script>")].strip("\n")
+_d = re.sub(r"/\*EMB_JS_START\*/.*?/\*EMB_JS_END\*/", lambda m: "/*EMB_JS_START*/var EMB_SCRIPT = " + json.dumps(_eb) + ";/*EMB_JS_END*/", _d, count=1, flags=re.S)
+_d = re.sub(r"/\*FL_START\*/.*?/\*FL_END\*/", lambda m: "/*FL_START*/var FL_CARD = " + json.dumps(firstlook_html(False)) + ", FL_FEAT = " + json.dumps(firstlook_html(True)) + ";/*FL_END*/", _d, count=1, flags=re.S)
 open(R + "tools/dashboard.html", "w").write(_d)
