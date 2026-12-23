@@ -21,9 +21,14 @@ to come" label while only a few highlight photos are up. Every slideshow has a t
 reaches the page. In `gen_pages.py`, `firstlook=True` on an album (or on `FEATURED`) turns the label on. The editor
 upgrades an older saved gallery page when it loads (`upgradeGallery`).
 
-**Equal card heights.** Album cards carry `data-eq` and the page includes the `fbcEqualize` script, so a two-line title
-or a First Look label never makes one card taller than the rest. Cells without padding of their own get `padding:0`,
-because the site theme otherwise pads them.
+**Equal card heights.** Every album card reserves the same space: two lines for the title and a fixed slot for the First
+Look label, whether or not it is used. The site theme puts a 40px margin under every table and pads cells, so tables
+inside an album block get `margin:0`, cells get `padding:0`, and the label is a `span`, not a table. The `fbcEqualize`
+script (`data-eq`) is the backup, for example when a title runs to three lines.
+
+**Columns.** The CMS stylesheet (`cms_front.css`) forces `.pagecontent table` to `width:100% !important` on windows
+1165px and narrower, so each album card carries its own inline `!important` width: three across, two when the column
+is under 900px, one under 600px.
 
 **Gallery filters** are script-driven (verified with `cms-script-test.html`: this CMS keeps `<script>` and `data-`
 attributes but strips `<style>` blocks and inline `onclick`). Each album in `ALBUMS` has `cats="worship events"`

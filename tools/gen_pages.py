@@ -533,14 +533,27 @@ def lr(share, fb=""):
 # "First Look": an album that so far shows only a few highlight photos while the rest are still being reviewed.
 FIRSTLOOK_WORDS = "First Look &middot; more to come"
 FIRSTLOOK_NOTE = "A First Look: these are the highlights. The rest of the photos are still being reviewed and will be added soon."
+# The label is a plain span, not a table: the site theme puts a 40px margin under every table. On a card it sits in a slot of
+# fixed height that is there whether or not the label is, so every card is the same size.
+FL_SLOT_STYLE = "margin:0;height:28px;line-height:28px;overflow:hidden;font-size:11px;"
 def firstlook_html(featured=False):
-    pill = T(TR(f'<td nowrap="nowrap" bgcolor="{GOLD}" style="background-color:{GOLD};border-radius:999px;padding:4px 12px;font-family:{B};font-size:11px;font-weight:bold;'
-                f'letter-spacing:0.08em;text-transform:uppercase;line-height:1.3;color:{DARK};">{FIRSTLOOK_WORDS}</td>'), width="auto", style="border-radius:999px;")
-    note = txt(FIRSTLOOK_NOTE, 15, TGRAY, extra="line-height:1.4;padding-top:6px;") if featured else ""
-    return f'<div style="padding:8px 0 {12 if featured else 0}px 0;">{pill}{note}</div>'
+    pill = (f'<span style="background-color:{GOLD};border-radius:999px;padding:3px 10px;font-family:{B};font-size:11px;font-weight:bold;'
+            f'letter-spacing:0.08em;text-transform:uppercase;color:{DARK};">{FIRSTLOOK_WORDS}</span>')
+    if not featured: return pill
+    note = txt(FIRSTLOOK_NOTE, 15, TGRAY, extra="line-height:1.4;padding-top:4px;")
+    return f'<div style="margin:0;padding:6px 0 10px 0;line-height:24px;">{pill}{note}</div>'
 def fl_slot(on, featured=False):
-    """An empty marker the Page Editor fills with the First Look label (and empties again)."""
-    return f'<div data-fbc-slot="firstlook">{firstlook_html(featured) if on else ""}</div>'
+    """A marker the Page Editor fills with the First Look label (and empties again)."""
+    if featured: return f'<div data-fbc-slot="firstlook">{firstlook_html(True) if on else ""}</div>'
+    return f'<div data-fbc-slot="firstlook" style="{FL_SLOT_STYLE}">{firstlook_html() if on else "&nbsp;"}</div>'
+# The CMS stylesheet forces every table in page content to width:100% !important on windows 1165px and narrower. Only an inline
+# !important width beats it: three cards across, two in a column under 900px, one under 600px.
+CARD_WIDTH = "clamp(33.333%,calc((900px - 100%) * 1000),clamp(50%,calc((600px - 100%) * 1000),100%))"
+def card_width(html):
+    return html.replace("width:33.333%;", f"width:33.333%;width:{CARD_WIDTH} !important;", 1)
+def nomargin(html):
+    """The site theme gives every table a 40px bottom margin; inside the album blocks that must not happen."""
+    return html.replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 FL_ATTR = ' data-firstlook="1"'
 def lr_box(share, href, fb=""):
     """The slideshow with a transparent link laid over it: clicking the pictures opens the full album. (A click inside an
@@ -591,7 +604,7 @@ feat_head = T(TR(TD(f'<h2 style="margin:0;padding:8px 0 4px 0;font-family:{H};fo
                  TD(link("Open full album &rarr;", FEATURED["link"], f"margin:0;padding:0;font-family:{B};font-size:17px;font-weight:bold;color:{MAROON};", FH("link")),
                     valign="middle", align="right", style="text-align:right;")))
 feat_attrs = FITEM("albums") + ' data-featured="1" data-feat-cats="' + FEATURED["cats"] + '"' + (FL_ATTR if FEATURED.get("firstlook") else "")
-feat_block = (f"<div{feat_attrs}>" + feat_head
+feat_block = nomargin(f"<div{feat_attrs}>" + feat_head
               + txt(SPANS([("title", FEATURED["title"]), ("date", FEATURED["date"]), f'<span{F("photos")}>{FEATURED["photos"]}</span> Photos']), 17, TGRAY)
               + fl_slot(FEATURED.get("firstlook"), True)
               + c("Lightroom embed: featured album (Lightroom > Share > Embed > copy the share id into the src). The Page Editor can make any album the featured one.")
@@ -601,10 +614,10 @@ g_feat = sec(c("Filter chips: each has data-filter=KEY; a card shows when its da
 
 def album(a):
     inner = (lr_box(a["share"], a["link"], FL("embed")) + sp(16)
-             + title_block(txt(a["title"], 22, MAROON, "600", H, "line-height:1.2;", fb=F("title"))) + sp(8)
-             + txt(SPANS([("date", a["date"]), f'<span{F("photos")}>{a["photos"]}</span> photos']), 15, TGRAY) + fl_slot(a.get("firstlook")) + sp(12)
-             + link("View album &rarr;", a["link"], f"font-family:{B};font-size:16px;font-weight:bold;color:{MAROON};", FH("link")))
-    return flow_card(inner, height=360, gap=12, cats=a["cats"], eq=True, item=FITEM("albums") + (FL_ATTR if a.get("firstlook") else ""))
+             + title_block(txt(a["title"], 22, MAROON, "600", H, "line-height:1.2;min-height:53px;", fb=F("title"))) + sp(8)
+             + txt(SPANS([("date", a["date"]), f'<span{F("photos")}>{a["photos"]}</span> photos']), 15, TGRAY, extra="line-height:24px;") + fl_slot(a.get("firstlook"))
+             + '<div style="margin:0;line-height:24px;">' + link("View album &rarr;", a["link"], f"font-family:{B};font-size:16px;font-weight:bold;color:{MAROON};", FH("link")) + "</div>")
+    return card_width(nomargin(flow_card(inner, height=336, gap=24, cats=a["cats"], eq=True, item=FITEM("albums") + (FL_ATTR if a.get("firstlook") else ""))))
 g_albums = sec(T(TR(TD(h("h2", '<a id="albums" name="albums"></a>Browse Recent Albums', 36, MAROON), valign="middle"), TD("&nbsp;", valign="middle", align="right"))) + sp(12)
                + c("Album grid: newest first; cards re-flow automatically") + flow([album(a) for a in ALBUMS], "album")
                + '<div id="fbcNoAlbums"></div>'

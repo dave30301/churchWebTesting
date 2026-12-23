@@ -177,7 +177,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   <header class="top">
     <div class="brand">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>
-      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: gallery-equal-cards-9</span></p></div>
+      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: gallery-columns-11</span></p></div>
     </div>
     <nav class="steps" aria-label="Steps">
       <span class="step on" id="st1"><b>1</b>Paste page</span>
@@ -1208,7 +1208,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
       if (/^img\d?$/.test(nm) && /\/Pen_[^\/]*$/.test(src)) im.setAttribute('src', src.replace(/[^\/]+$/, 'Pen_YYYY-MM-DD_' + (nm === 'img2' ? 'img2' : 'img') + '.jpg'));
     });   // search still finds a new card by its title and description
     if (c.hasAttribute('data-cats')) c.setAttribute('data-cats', '');
-    if (c.hasAttribute('data-firstlook')) { c.removeAttribute('data-firstlook'); $$('[data-fbc-slot]', c).forEach(function (sl) { sl.innerHTML = ''; }); }   // a new album starts without the First Look label   // a new card starts with no filter picked, so it is never mis-filed by accident
+    if (c.hasAttribute('data-firstlook')) { c.removeAttribute('data-firstlook'); $$('[data-fbc-slot]', c).forEach(function (sl) { sl.innerHTML = '&nbsp;'; }); }   // a new album starts without the First Look label   // a new card starts with no filter picked, so it is never mis-filed by accident
     first.parentNode.insertBefore(c, first);
     added++; structChanges++;
     rescanAfter(c, true);
@@ -1471,7 +1471,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   }
   /* ---------- Photo gallery: featured album, First Look label, clickable slideshows ---------- */
   /*EMB_JS_START*/var EMB_SCRIPT = "(function () {\n  // fbcEmbedLinks: the transparent link over each album slideshow. The page already positions it; this script only makes sure\n  // it sits on top of the slideshow and is exactly its size (a CMS may remove saved styles, but keeps styles set by a script).\n  // Written without angle brackets, ampersands or backslashes so CMS editors cannot damage it.\n  function fit() {\n    var list = document.querySelectorAll('a[data-fbc-embed-link]');\n    for (var i = 0; i !== list.length; i++) {\n      var a = list[i];\n      var box = a.parentNode;\n      var frame = box.getElementsByTagName('iframe')[0];\n      if (window.getComputedStyle(box).position === 'static') { box.style.position = 'relative'; }\n      if (window.getComputedStyle(a).position !== 'absolute') { a.style.position = 'absolute'; a.style.top = '0px'; a.style.left = '0px'; }\n      if (frame) {\n        a.style.width = frame.offsetWidth + 'px';\n        a.style.height = frame.offsetHeight + 'px';\n      }\n    }\n  }\n  fit();\n  window.addEventListener('load', fit);\n  window.addEventListener('resize', fit);\n  setTimeout(fit, 600);\n})();";/*EMB_JS_END*/
-  /*FL_START*/var FL_CARD = "<div style=\"padding:8px 0 0px 0;\"><table role=\"presentation\" width=\"auto\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:auto;border-collapse:separate;border-radius:999px;\"><tr><td nowrap=\"nowrap\" bgcolor=\"#C9A55C\" style=\"background-color:#C9A55C;border-radius:999px;padding:4px 12px;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;line-height:1.3;color:#171717;\">First Look &middot; more to come</td></tr></table></div>", FL_FEAT = "<div style=\"padding:8px 0 12px 0;\"><table role=\"presentation\" width=\"auto\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:auto;border-collapse:separate;border-radius:999px;\"><tr><td nowrap=\"nowrap\" bgcolor=\"#C9A55C\" style=\"background-color:#C9A55C;border-radius:999px;padding:4px 12px;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;line-height:1.3;color:#171717;\">First Look &middot; more to come</td></tr></table><div style=\"margin:0;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:15px;font-weight:normal;color:#666666;line-height:1.4;padding-top:6px;\">A First Look: these are the highlights. The rest of the photos are still being reviewed and will be added soon.</div></div>";/*FL_END*/
+  /*FL_START*/var FL_CARD = "<span style=\"background-color:#C9A55C;border-radius:999px;padding:3px 10px;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;color:#171717;\">First Look &middot; more to come</span>", FL_FEAT = "<div style=\"margin:0;padding:6px 0 10px 0;line-height:24px;\"><span style=\"background-color:#C9A55C;border-radius:999px;padding:3px 10px;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:0.08em;text-transform:uppercase;color:#171717;\">First Look &middot; more to come</span><div style=\"margin:0;font-family:'Source Sans 3','Source Sans Pro',Arial,Helvetica,sans-serif;font-size:15px;font-weight:normal;color:#666666;line-height:1.4;padding-top:4px;\">A First Look: these are the highlights. The rest of the photos are still being reviewed and will be added soon.</div></div>";/*FL_END*/
   function isFeat(item) { return !!item && item.hasAttribute('data-featured'); }
   function catsAttr(item) { return isFeat(item) ? 'data-feat-cats' : 'data-cats'; }   // the featured album keeps its filters here, so the page's filter script never hides it
   function albumParts(item) {
@@ -1484,7 +1484,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   }
   function paintFirstLook(item) {
     var p = albumParts(item);
-    if (p.slot) { p.slot.innerHTML = item.hasAttribute('data-firstlook') ? (isFeat(item) ? FL_FEAT : FL_CARD) : ''; }
+    if (p.slot) { p.slot.innerHTML = item.hasAttribute('data-firstlook') ? (isFeat(item) ? FL_FEAT : FL_CARD) : (isFeat(item) ? '' : '&nbsp;'); }
   }
   function setFirstLook(item, on) {
     if (on) { item.setAttribute('data-firstlook', '1'); } else { item.removeAttribute('data-firstlook'); }
@@ -1552,6 +1552,51 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   }
   // A saved gallery page is brought up to date when loaded: the old separate "Featured album" section becomes one of the albums,
   // every slideshow gets the transparent link over it, every album gets its First Look marker, and the link script is added.
+  // Spacing inside an album block: no theme margins under its tables, a First Look slot of fixed height on every card (a plain
+  // span, not a table), and fixed line heights, so every card is the same size with or without the label.
+  function compactAlbum(doc, item, did) {
+    var feat = isFeat(item), tables = $$('table', item);
+    if (item.tagName === 'TABLE') { tables.push(item); }
+    tables.forEach(function (tb) { if (tb.style.marginBottom === '') { tb.style.margin = '0'; did.push('margin'); } });
+    var ph = item.querySelector('[data-fbc="photos"]'), md = ph ? ph.closest('div') : null;
+    if (!md || !md.parentNode) { return; }
+    var next = md.nextElementSibling;
+    // the old slot: labelled, or (if the CMS removed the label) the only unstyled block right under the date line
+    var isSlot = !!next && next.tagName === 'DIV' && (next.hasAttribute('data-fbc-slot') || !next.getAttribute('style') || next.style.overflow === 'hidden');
+    var current = isSlot && next.hasAttribute('data-fbc-slot') && !next.querySelector('table') && (feat || next.style.height === '28px');
+    var slot = next;
+    if (!current) {
+      var on = item.hasAttribute('data-firstlook');
+      slot = doc.createElement('div'); slot.setAttribute('data-fbc-slot', 'firstlook');
+      if (!feat) { slot.setAttribute('style', 'margin:0;height:28px;line-height:28px;overflow:hidden;font-size:11px;'); }
+      slot.innerHTML = on ? (feat ? FL_FEAT : FL_CARD) : (feat ? '' : '&nbsp;');
+      if (isSlot) { md.parentNode.replaceChild(slot, next); } else { md.parentNode.insertBefore(slot, md.nextSibling); }
+      did.push('slot');
+    }
+    if (feat) { return; }
+    // the CMS stylesheet stretches every table on narrower windows; only an inline !important width beats it
+    var css = item.getAttribute('style') || '';
+    if (item.tagName === 'TABLE' && css.indexOf('clamp(') < 0) {
+      item.setAttribute('style', 'width:33.333%;width:clamp(33.333%,calc((900px - 100%) * 1000),clamp(50%,calc((600px - 100%) * 1000),100%)) !important;' + css.replace(/(^|;)\s*width\s*:[^;]*/g, '$1').replace(/^[;\s]+/, ''));
+      did.push('columns');
+    }
+    var name = item.querySelector('[data-fbc="title"]');   // two lines of room for the name, also where the theme turns cells into blocks (phones)
+    if (name && name.style.minHeight !== '53px') { name.style.minHeight = '53px'; did.push('title'); }
+    var spacer = slot.nextElementSibling;
+    if (spacer && spacer.tagName === 'DIV' && spacer.style.height === '12px') { spacer.parentNode.removeChild(spacer); did.push('spacer'); }
+    if (md.style.lineHeight !== '24px') { md.style.lineHeight = '24px'; did.push('meta'); }
+    var link = item.querySelector('a[data-fbc-href="link"]'), par = link ? link.parentNode : null;
+    if (par && (par.tagName === 'P' || par.tagName === 'TD')) {
+      var line = doc.createElement('div'); line.setAttribute('style', 'margin:0;line-height:24px;');
+      par.insertBefore(line, link); line.appendChild(link);
+      if (par.tagName === 'P') { par.parentNode.replaceChild(line, par); }
+      did.push('link');
+    }
+    var td = item.querySelector('td');
+    if (td && td.getAttribute('height') !== '360') {
+      td.setAttribute('height', '360'); td.style.height = '360px'; td.style.paddingBottom = '24px'; did.push('height');
+    }
+  }
   function upgradeGallery(doc) {
     var root = doc.body.querySelector('[data-fbc-page]');
     if (!root || root.getAttribute('data-fbc-page') !== 'gallery') { return ''; }
@@ -1584,15 +1629,8 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
         box.appendChild(a);
         did.push('link');
       }
-      if (!item.querySelector('[data-fbc-slot]')) {
-        var ph = item.querySelector('[data-fbc="photos"]'), md = ph ? ph.closest('div') : null;
-        if (md && md.parentNode) { var sl = doc.createElement('div'); sl.setAttribute('data-fbc-slot', 'firstlook'); md.parentNode.insertBefore(sl, md.nextSibling); did.push('slot'); }
-      }
-      if (item.tagName === 'TABLE') {   // equal-height marker, and a little more height in each card for the First Look label
-        if (!item.hasAttribute('data-eq')) { item.setAttribute('data-eq', '1'); did.push('equal'); }
-        var td = item.querySelector('td');
-        if (td && td.getAttribute('height') === '359') { td.setAttribute('height', '372'); td.style.height = '372px'; did.push('height'); }
-      }
+      if (item.tagName === 'TABLE' && !item.hasAttribute('data-eq')) { item.setAttribute('data-eq', '1'); did.push('equal'); }
+      compactAlbum(doc, item, did);
     });
     if (EQ_SCRIPT && root.querySelector('table[data-eq]')) {   // the equal-height script, if this page does not have it yet
       var hasEq = false, last = null;
