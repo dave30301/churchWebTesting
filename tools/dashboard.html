@@ -177,7 +177,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   <header class="top">
     <div class="brand">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>
-      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: gallery-featured-8</span></p></div>
+      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: gallery-equal-cards-9</span></p></div>
     </div>
     <nav class="steps" aria-label="Steps">
       <span class="step on" id="st1"><b>1</b>Paste page</span>
@@ -1372,7 +1372,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   // wrapped to two lines taller than its neighbours. On the Sermons and Forms pages every such cell gets padding:0.
   function upgradeCellPadding(doc) {
     var root = doc.body.querySelector('[data-fbc-page]'), key = root ? root.getAttribute('data-fbc-page') : '';
-    if (key !== 'sermons' && key !== 'forms') return 0;
+    if (key !== 'sermons' && key !== 'forms' && key !== 'gallery') return 0;
     var n = 0;
     $$('td', doc.body).forEach(function (td) {
       if (td.style.paddingTop === '' && td.style.paddingLeft === '' && td.style.paddingBottom === '' && td.style.paddingRight === '') { td.style.padding = '0'; n++; }
@@ -1588,11 +1588,17 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
         var ph = item.querySelector('[data-fbc="photos"]'), md = ph ? ph.closest('div') : null;
         if (md && md.parentNode) { var sl = doc.createElement('div'); sl.setAttribute('data-fbc-slot', 'firstlook'); md.parentNode.insertBefore(sl, md.nextSibling); did.push('slot'); }
       }
-      if (item.tagName === 'TABLE') {   // a little more height in each card, for the First Look label
+      if (item.tagName === 'TABLE') {   // equal-height marker, and a little more height in each card for the First Look label
+        if (!item.hasAttribute('data-eq')) { item.setAttribute('data-eq', '1'); did.push('equal'); }
         var td = item.querySelector('td');
         if (td && td.getAttribute('height') === '359') { td.setAttribute('height', '372'); td.style.height = '372px'; did.push('height'); }
       }
     });
+    if (EQ_SCRIPT && root.querySelector('table[data-eq]')) {   // the equal-height script, if this page does not have it yet
+      var hasEq = false, last = null;
+      $$('script', doc.body).forEach(function (sc) { if (sc.textContent.indexOf('exactly as tall as the tallest') > -1) { hasEq = true; } if (sc.textContent.indexOf('a[data-filter]') > -1) { last = sc; } });
+      if (!hasEq && last) { var es = doc.createElement('script'); es.textContent = '\n' + EQ_SCRIPT + '\n'; last.parentNode.appendChild(es); did.push('equalscript'); }
+    }
     if (EMB_SCRIPT && root.querySelector('[data-fbc-embed-link]')) {
       var have = null;
       $$('script', doc.body).forEach(function (sc) { if (sc.textContent.indexOf('fbcEmbedLinks') > -1) { have = sc; } });
@@ -1624,7 +1630,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     if (hlFixed) { toast('Some of this page\u2019s invisible week labels were missing (the CMS probably removed them), so they were put back. Tab names are editable again.'); }
     if (hlScript === 'upgraded') { $('#pageMeta').textContent += ' · tabs script updated'; if (!hlFixed) toast('The tabs script on this page was an older version, so it was updated. Paste the updated HTML back into your CMS.'); }
     if (padFixed) { $('#pageMeta').textContent += ' \u00b7 cell padding fixed'; }
-    if (galleryFixed) { $('#pageMeta').textContent += ' \u00b7 gallery updated'; toast('This gallery page was brought up to date: any album can now be the featured one, albums can carry a First Look label, and clicking a slideshow opens the full album. Paste the updated HTML back into your CMS.'); }
+    if (galleryFixed) { $('#pageMeta').textContent += ' \u00b7 gallery updated'; toast('This gallery page was brought up to date. Paste the updated HTML back into your CMS.'); }
     if (eqScript) { $('#pageMeta').textContent += ' \u00b7 card heights script updated'; }
     if (coverScript) { $('#pageMeta').textContent += ' \u00b7 video cover script ' + coverScript; }
     if (sermonsFixed === 'updated') { $('#pageMeta').textContent += ' \u00b7 latest message card updated'; toast('This sermons page was brought up to date (message card changes, and the recent-message cards now stay three across in a narrower column). Paste the updated HTML back into your CMS.'); }

@@ -21,6 +21,10 @@ to come" label while only a few highlight photos are up. Every slideshow has a t
 reaches the page. In `gen_pages.py`, `firstlook=True` on an album (or on `FEATURED`) turns the label on. The editor
 upgrades an older saved gallery page when it loads (`upgradeGallery`).
 
+**Equal card heights.** Album cards carry `data-eq` and the page includes the `fbcEqualize` script, so a two-line title
+or a First Look label never makes one card taller than the rest. Cells without padding of their own get `padding:0`,
+because the site theme otherwise pads them.
+
 **Gallery filters** are script-driven (verified with `cms-script-test.html`: this CMS keeps `<script>` and `data-`
 attributes but strips `<style>` blocks and inline `onclick`). Each album in `ALBUMS` has `cats="worship events"`
 (space-separated keys); chip keys live in the `chips([...])` call. A card shows when its `cats` contains the chip key.

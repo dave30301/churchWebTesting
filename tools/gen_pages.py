@@ -312,7 +312,7 @@ def nopad(doc):
     return re.sub(r"<td\b[^>]*>", fix, doc)
 
 def write(name, doc):
-    if name in ("sermons", "forms", "mission-vision"): doc = nopad(doc)
+    if name in ("sermons", "forms", "mission-vision", "photo-gallery"): doc = nopad(doc)
     # WordPress puts a paragraph break at every empty line, even inside a script, so no script may contain one
     doc = re.sub(r"<script>\n.*?</script>", lambda m: re.sub(r"\n[ \t]*(?=\n)", "", m.group(0)), doc, flags=re.S)
     open(R + f"fbc-{name}-embed.html", "w").write(doc + "\n")
@@ -604,13 +604,14 @@ def album(a):
              + title_block(txt(a["title"], 22, MAROON, "600", H, "line-height:1.2;", fb=F("title"))) + sp(8)
              + txt(SPANS([("date", a["date"]), f'<span{F("photos")}>{a["photos"]}</span> photos']), 15, TGRAY) + fl_slot(a.get("firstlook")) + sp(12)
              + link("View album &rarr;", a["link"], f"font-family:{B};font-size:16px;font-weight:bold;color:{MAROON};", FH("link")))
-    return flow_card(inner, height=360, gap=12, cats=a["cats"], item=FITEM("albums") + (FL_ATTR if a.get("firstlook") else ""))
+    return flow_card(inner, height=360, gap=12, cats=a["cats"], eq=True, item=FITEM("albums") + (FL_ATTR if a.get("firstlook") else ""))
 g_albums = sec(T(TR(TD(h("h2", '<a id="albums" name="albums"></a>Browse Recent Albums', 36, MAROON), valign="middle"), TD("&nbsp;", valign="middle", align="right"))) + sp(12)
                + c("Album grid: newest first; cards re-flow automatically") + flow([album(a) for a in ALBUMS], "album")
                + '<div id="fbcNoAlbums"></div>'
                + c("Email script: clicking an email link copies the address and shows it (optional; without it the links open the mail app)") + MAIL_JS
     + c("Filter script: needs a CMS that keeps <script> tags (no style block or inline handlers needed)") + FILTER_JS
-    + c("Link script: keeps the transparent link over each slideshow in place (optional; harmless if blocked)") + EMB_JS, bg=LGRAY, pad="12px 0 0")
+    + c("Link script: keeps the transparent link over each slideshow in place (optional; harmless if blocked)") + EMB_JS
+    + c("Script: makes every album card as tall as the tallest one (optional; the fixed heights are the fallback)") + EQ_JS, bg=LGRAY, pad="12px 0 0")
 
 cta_col = fl_col
 cta_text = (h("h2", "Were you at an event?", 40, WHITE, fb=F("cta.heading")) + sp(12)
