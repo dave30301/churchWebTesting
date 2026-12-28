@@ -312,7 +312,7 @@ def nopad(doc):
     return re.sub(r"<td\b[^>]*>", fix, doc)
 
 def write(name, doc):
-    if name in ("sermons", "forms", "mission-vision", "photo-gallery"): doc = nopad(doc)
+    if name in ("sermons", "forms", "mission-vision", "photo-gallery", "historical-highlights"): doc = nopad(doc)
     # WordPress puts a paragraph break at every empty line, even inside a script, so no script may contain one
     doc = re.sub(r"<script>\n.*?</script>", lambda m: re.sub(r"\n[ \t]*(?=\n)", "", m.group(0)), doc, flags=re.S)
     open(R + f"fbc-{name}-embed.html", "w").write(doc + "\n")
@@ -1488,6 +1488,110 @@ mv_page = page(c("SECTION 1: Introduction (the CMS adds the page title)") + mv_h
                + c("SECTION 4: Call to action") + mv_foot + c("Script: stacks the call-to-action text and buttons on phones (optional; harmless if blocked)") + CTA_JS, mv_hdr, key="mission")
 mv_page = mv_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 write("mission-vision", mv_page)
+
+# =====================================================================================================
+# HISTORICAL HIGHLIGHTS: the church's history, word for word, as an opening statement, the beginnings (with the church
+# photo), the two building dates, a row for each pastor, Dr. Savage's era, and a closing band. No title (the CMS adds it),
+# no script. Two-cell rows stack on phones because the site theme turns cells into blocks there.
+# =====================================================================================================
+HX_CHURCH_IMG = "https://fbcmanassas.org/files/fbcchurch.jpg"
+HX_MURAL_IMG = "https://fbcmanassas.org/files/image-asset.jpg"
+
+def hx_rule(w=64):
+    """A short gold line. A div, not a table: the site stylesheet stretches every table to full width on smaller screens."""
+    return f'<div style="width:{w}px;max-width:100%;height:3px;margin:0 auto;font-size:0;line-height:0;background-color:{GOLD};">&nbsp;</div>'
+def hx_p(s, key, color=DARK, size=18, extra="", last=False):
+    gap = "" if last else "padding-bottom:18px;"
+    return f'<div style="margin:0;{gap}font-family:{B};font-size:{size}px;line-height:1.7;color:{color};{extra}"><span{F(key, long=True)}>{s}</span></div>'
+def hx_heading(eyebrow_text, title, key):
+    return (mv_eyebrow(eyebrow_text, MAROON, fb=F(f"{key}.eyebrow", upper=True)) + sp(10)
+            + ctr(h("h2", title, 38, MAROON, lh="1.15", fb=F(f"{key}.heading"))) + sp(16) + hx_rule() + sp(36))
+def hx_img(src, alt, key, max_w):
+    return f'<img src="{src}" alt="{alt}" width="100%"{FI(key)} style="width:100%;max-width:{max_w}px;height:auto;margin:0;border-radius:16px;">'
+def hx_gap(w, h_):
+    """Space between two cells: a column beside them on a wide screen, a blank line when the cells stack."""
+    return f'<td width="{w}" style="width:{w}px;padding:0;">{sp(h_)}</td>'
+def hx_year(year, body, key):
+    inner = (ctr(h("h3", year, 52, MAROON, lh="1.1", fb=F(f"{key}_year"))) + sp(12) + hx_rule(40) + sp(16)
+             + hx_p(body, f"{key}_text", extra="text-align:center;", last=True))
+    return (f'<td valign="top" width="48%" bgcolor="{CREAM}" style="width:48%;background-color:{CREAM};border:1px solid {GOLD};border-radius:16px;padding:32px 28px;">{inner}</td>')
+def hx_pastor(name, years, body, extra_html="", last=False):
+    who = h("h3", f'<span{F("name")}>{name}</span>', 23, MAROON, lh="1.3")
+    if years:
+        who += txt(f'<span{F("date")}>{years}</span>', 17, TGRAY, "bold", extra="padding-top:4px;letter-spacing:0.04em;")
+    line = f"border-top:1px solid {GOLD};" + (f"border-bottom:1px solid {GOLD};" if last else "")
+    return T(TR(TD(who, "width:28%;padding:24px 24px 0 0;", valign="top", width="28%")
+                + TD(hx_p(body, "text", last=True) + extra_html, "width:72%;padding:22px 0 24px 0;", valign="top", width="72%")),
+             style=line, extra=FITEM("pastors", fixed=True))
+
+hx_open = sec(
+    mv_eyebrow("Our Story", MAROON, fb=F("hero.eyebrow", upper=True)) + sp(18)
+    + ctr(f'<div style="max-width:880px;margin:0 auto;font-family:{H};font-size:25px;font-size:clamp(19px,1.2vw + 14px,25px);line-height:1.55;color:{MAROON};text-align:center;"><span{F("hero.intro", long=True)}>'
+          "It was a spiritual awakening in the needs of the African-American community that caused a few dedicated men and women to seek the Lord and establish a place of worship. Having just come out of slavery and realizing that it was divine providence that had led them to a new life, there was a burning desire to organize, so they sought the help of God."
+          "</span></div>")
+    + sp(30) + hx_rule(), pad="8px 0 64px")
+
+hx_begin = sec(
+    hx_heading("1872", "The Beginning", "begin")
+    + T(TR(TD(hx_img(HX_CHURCH_IMG, "Black-and-white photograph of the white wooden First Baptist church building and its steeple", "begin.photo", 500),
+              "width:40%;padding:0;text-align:center;", valign="top", width="40%", align="center")
+           + hx_gap(40, 28)
+           + TD(hx_p("The American Baptist Home Missionary Society became aware of the need in Manassas, Virginia for spiritual leadership. They sent a young missionary, Rev. Marshall Downing Williams, to organize and establish a place of worship and service in the area.", "begin.text_1")
+                + hx_p("In July 1872, Rev. Marshall Downing Williams, assisted by the late Rev. S.W. Madden, met with local people Sister Dorinda Miles and her foster daughter, Lydia; Brother William Jackson, Brother Willis W. Alexander, Brother Jared Naylor, and Brother Frank Gaskins, on the Old School House yard. The First Baptist Church of Manassas grew from this meeting. The first service of this organized body was held on the second Sunday in October, 1872 (October 13, 1872). Rev. Marshall Downing Williams served faithfully until illness overcame him. He passed on May 17, 1924.", "begin.text_2", last=True),
+                "width:56%;padding:0;", valign="top"))),
+    pad="0 0 72px")
+
+hx_home = sec(
+    hx_heading("Building", "A Church Home", "home")
+    + T(TR(hx_year("1879", "The first church site was built on the south side of Center Street between West and Grant Avenue with land donated by Isaac Baldwin. The building was dedicated on July 27, 1879.", "home.first")
+           + hx_gap(24, 20)
+           + hx_year("1905", "The present church site was secured in 1905 through a donation of $800 from Isaac Baldwin. The Church site was dedicated on July 29, 1905.", "home.present"))),
+    pad="0 0 72px")
+
+hx_pastors = sec(
+    hx_heading("Shepherds of the Flock", "Our Pastors", "pastors")
+    + hx_pastor("Rev. Erasmer Lewis", "", "During the illness of Rev. Marshall D. Williams, Rev. Daniel Lomax acted as Supply Pastor and served the church until Rev. Erasmer Lewis was called as Pastor.")
+    + hx_pastor("Rev. Arthur Harry Stewart Johnson", "", "Rev. Arthur Harry Stewart Johnson followed Rev. Lewis as Pastor.")
+    + hx_pastor("Rev. Frank L. White", "1938", "Rev. Frank L. White came to First Baptist in 1938 as Pastor. The church&rsquo;s debt was paid in full and the mortgage burned.")
+    + hx_pastor("Rev. Robert Benjamin Kirkland", "", "Succeeding Rev. White was Rev. Robert Benjamin Kirkland. Rev. Kirkland remained with First Baptist for several years as Pastor.")
+    + hx_pastor("Rev. Albert E. Davis", "1949&ndash;1976", "Succeeding Rev. Kirkland was Rev. Albert E. Davis. Rev. Davis was installed as Pastor in 1949. Under Rev. Davis&rsquo; leadership, the church body grew in spirit and membership. Many improvements and additions were made, including the refurbishing of the church building. Rev. Davis retired as Pastor on August 8, 1976.",
+                extra_html=sp(20) + hx_img(HX_MURAL_IMG, "Collage of two portraits above First Baptist church buildings", "pastors.photo", 560))
+    + hx_pastor("Rev. Leroy Gilbert", "1978&ndash;1979", "On January 21, 1978, Rev. Leroy Gilbert was called to become First Baptist&rsquo;s next Pastor. Rev. Gilbert served until August 5, 1979.")
+    + hx_pastor("Rev. Dr. Clark A. Houston", "1981&ndash;1989", "On January 5, 1981, Rev. Dr. Clark A. Houston was called as First Baptist&rsquo;s Pastor. Dr. Houston initiated the ground-breaking for the new sanctuary on May 18, 1989. Rev. Houston remained as pastor until October, 1989. The Church&rsquo;s present sanctuary was dedicated to the Glory of God and service to humanity on October 27, 1990. First Baptist is a part of the Walking Tour of Old Towne Manassas Historical Tourist Sites.")
+    + hx_pastor("Rev. Gilbert H. Bradley, Jr.", "1990&ndash;2001", "Rev. Gilbert H. Bradley, Jr. was elected as First Baptist&rsquo;s next Pastor in November 1990. He became the church&rsquo;s first full-time pastor in January 1995. Rev. Bradley served as Pastor until February 4, 2001.")
+    + hx_pastor("Rev. Dr. Keith A. Savage", "2002&ndash;Today", "On June 2, 2002, First Baptist Church Manassas called the Reverend Dr. Keith A. Savage as its 12th and current Pastor. He began to serve on August 1, 2002. Embracing a posture of Christ-centered humility, he affectionately and formally serves the congregation as <strong>Dr. Keith Savage, Senior Servant</strong>.", last=True),
+    pad="0 0 72px")
+
+hx_today_inner = (
+    hx_heading("Under Dr. Savage&rsquo;s Leadership", "Moving the Kingdom Forward", "today")
+    + '<div style="max-width:860px;margin:0 auto;">'
+    + hx_p("Under Dr. Savage&rsquo;s visionary leadership, First Baptist Church has entered a transformative era of spiritual vitality and community impact. He cast the overarching theme, <em>&ldquo;Moving the Kingdom Forward through Faith,&rdquo;</em> anchored by the church&rsquo;s enduring Kingdom Mandate: <em>&ldquo;Discipled People, Serving People, Into a Love Relationship with Jesus Christ.&rdquo;</em> To guide the congregation&#39;s future, he established a bold Church Vision&mdash;to be <em>&ldquo;a recognized leader in prayer, embodying God&rsquo;s Word, driving social change, and providing indispensable ministry to communities and families&rdquo;</em>&mdash;and introduced an updated church logo reflecting this dynamic mission.", "today.text_1")
+    + hx_p("Supported by a dedicated pastoral staff, Dr. Savage has cultivated a thriving culture of active discipleship. Today, First Baptist Church offers more than thirty-five distinct ministries, encouraging every member to partner in meaningful service&mdash;including theological enrichment through the newly established <strong>Center for Biblical Studies</strong>. Through these avenues, the church&rsquo;s missional and outreach footprint continues to expand locally, nationally, and internationally.", "today.text_2")
+    + hx_p("Throughout Dr. Savage&rsquo;s tenure, God has richly blessed First Baptist Church with sustained growth across every dimension of church life&mdash;deepening its foundation in spiritual truth, biblical teaching, evangelism, financial stewardship, membership, and social justice advocacy.", "today.text_3", last=True)
+    + "</div>")
+hx_today = sec(rounded(hx_today_inner, CREAM, 16, "44px 32px", f"border:1px solid {GOLD};"), pad="0 0 24px")
+
+hx_legacy_inner = (
+    mv_eyebrow("The Legacy Continues", GOLD, fb=F("legacy.eyebrow", upper=True)) + sp(16) + hx_rule(48) + sp(22)
+    + ctr(f'<div style="max-width:860px;margin:0 auto;font-family:{H};font-size:23px;font-size:clamp(18px,1vw + 14px,23px);line-height:1.6;color:{WHITE};text-align:center;"><span{F("legacy.text", long=True)}>'
+          "More than 150 years have passed since that historic summer day in July 1872, when Rev. Marshall D. Williams and a small band of faithful believers gathered to organize First Baptist Church of Manassas. Standing on their legacy, the First Baptist family remains steadfastly committed to growing in the grace, knowledge, and mission of our Lord and Savior Jesus Christ&mdash;living out our call as <em>&ldquo;Discipled People, Serving People, Into a Love Relationship with Jesus Christ.&rdquo;</em>"
+          "</span></div>"))
+hx_legacy = sec(rounded(hx_legacy_inner, MAROON, 20, "52px 40px"), pad="0 0 72px")
+
+hx_hdr = f"""<!-- =====================================================================
+  FBC HISTORICAL HIGHLIGHTS PAGE - CMS EMBED
+  HOW TO USE: switch the CMS block to Source/HTML view and paste everything below.
+  Inline CSS + tables only (no <style> tags, no script). The CMS adds the page title by itself.
+  The history is the church's current page word for word.
+
+{PALETTE}
+====================================================================== -->
+"""
+hx_page = page(c("SECTION 1: Opening statement") + hx_open + c("SECTION 2: The beginning (church photo)") + hx_begin
+               + c("SECTION 3: The two church sites") + hx_home + c("SECTION 4: Pastors, one row each") + hx_pastors
+               + c("SECTION 5: Under Dr. Savage's leadership") + hx_today + c("SECTION 6: Closing band") + hx_legacy, hx_hdr, key="history")
+hx_page = hx_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
+write("historical-highlights", hx_page)
 
 # keep the Page Editor's copy of the Highlights tabs script identical to the page's (it replaces older copies on load)
 import json

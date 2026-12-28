@@ -177,7 +177,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   <header class="top">
     <div class="brand">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>
-      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: gallery-columns-11</span></p></div>
+      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: history-12</span></p></div>
     </div>
     <nav class="steps" aria-label="Steps">
       <span class="step on" id="st1"><b>1</b>Paste page</span>
@@ -295,10 +295,12 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   function lsSet(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) { /* storage unavailable: drafts just aren't kept */ } }
 
   /* ---------- names shown in the form ---------- */
-  var PAGES = { sample: 'Sample page', sermons: 'Sermons', gallery: 'Photo Gallery', forms: 'Forms', pen: 'Pastor\'s Pen', hl: 'Pastor\'s Highlights', cal: 'Church Calendar', youth: 'Youth Ministry' };
+  var PAGES = { sample: 'Sample page', sermons: 'Sermons', gallery: 'Photo Gallery', forms: 'Forms', pen: 'Pastor\'s Pen', hl: 'Pastor\'s Highlights', cal: 'Church Calendar', youth: 'Youth Ministry', history: 'Historical Highlights' };
   var GROUPS = { hero: 'Header', latest: 'Latest message', recent: 'Recent messages', sermons: 'Recent messages', cta: 'Call-to-action band', featured: 'Featured album', pens: 'Sundays, newest first', hl: 'Weeks, newest on the left', cal: 'Months, January to December', lib: 'The library list', forms: 'Forms', albums: 'Albums (the featured one is first)',
-    info: 'Info strip', about: 'About', groups: 'Groups by age', events: 'Coming up', leader: 'Meet the leader', parents: 'For parents', more: 'More for young people' };
+    info: 'Info strip', about: 'About', groups: 'Groups by age', events: 'Coming up', leader: 'Meet the leader', parents: 'For parents', more: 'More for young people',
+    begin: 'The beginning', home: 'A church home', pastors: 'Our pastors', today: 'Under Dr. Savage\'s leadership', legacy: 'Closing band' };
   var LISTS = { cal: { group: 'cal', one: 'Month', many: 'months', add: 'Add a month' }, hl: { group: 'hl', one: 'Week', many: 'weeks', add: 'Add a new week at the left' }, pens: { group: 'pens', one: 'Sunday', many: 'Sundays', add: 'Add a new Sunday at the top' }, forms: { group: 'forms', one: 'Form', many: 'forms', add: 'Add a new form at the top' }, sermons: { group: 'recent', one: 'Message', many: 'messages', add: 'Add a new message at the top' },
+    pastors: { group: 'pastors', one: 'Pastor', many: 'pastors' },
     albums: { group: 'albums', one: 'Album', many: 'albums', add: 'Add a new album at the top' },
     groups: { group: 'groups', one: 'Group', many: 'groups' }, events: { group: 'events', one: 'Event', many: 'events' }, more: { group: 'more', one: 'Card', many: 'cards' } };
   for (var fsn = 1; fsn <= 8; fsn++) { LISTS['fs' + fsn] = { group: 'fs' + fsn, one: 'Form', many: 'forms', add: 'Add a new form at the top' }; }
@@ -324,6 +326,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
     'pen_line1': 'Library card, line 1 (Sunday and date)', 'pen_title': 'Library card, line 2 (sermon title)', 'pen_verses': 'Library card, line 3 (verses)',
     'label': 'Tab name (shown on the tab)',
     'cta.above': 'Space above the call to action (px)', 'cta.below': 'Space below the call to action (px)', 'cta.inside': 'Space inside the call to action, top and bottom (px)', 'cta.sides': 'Space inside the call to action, left and right (px)', 'cta.gap': 'Space to the left of the buttons, between the text and the buttons (px)',
+    'begin.photo': 'Church photo', 'pastors.photo': 'Photo', 'home.first_year': 'First site, year', 'home.first_text': 'First site, text', 'home.present_year': 'Present site, year', 'home.present_text': 'Present site, text',
     'name': 'Name', 'ages': 'Ages', 'when': 'When', 'month': 'Month', 'day': 'Day', 'sub': 'Second line', 'url': 'Link'
   };
   var ORDER = ['eyebrow', 'title', 'preacher', 'name', 'heading', 'pastor', 'date', 'occ', 'photos', 'series', 'scripture', 'ages', 'when', 'month', 'day', 'sub', 'text', 'summary', 'intro', 'video', 'video_start', 'video_poster', 'embed', 'notes', 'notes_url', 'img1', 'img2', 'banner', 'note', 'tag', 'button', 'button_url', 'link', 'url'];

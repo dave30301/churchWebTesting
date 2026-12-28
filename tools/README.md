@@ -74,6 +74,13 @@ The Pastor's Pen page (`fbc-pastors-pen-embed-clean.html`) is generated from the
 
 Adding weeks: open `tools/dashboard.html` (FBC Page Editor), load the Pen page, and under "Sundays, newest first" use **+ Add Pen files** to pick one or many Pen HTML files (or paste one). Each Pen is placed by the date in its header, newest first, and its library card is named automatically. A Pen with no readable header is still added, with its three card lines left to fill in (the date is guessed from the file name or title). Move / Duplicate / Remove work on every Sunday. Open any Sunday to edit the three lines of its library card (they override the header; the Pen itself is not changed).
 
+## Historical Highlights page (`fbc-historical-highlights-embed-clean.html`)
+
+The church history, word for word from the old page: opening statement, the beginning (church photo), the 1879 and 1905 sites,
+one row per pastor, Dr. Savage's leadership, and a closing band. No title (the CMS adds it) and no script. The short headings and
+the pastor names and years beside each row are the only added words; years appear only where the history states them. The text is
+in `gen_pages.py` (the `hx_` section), and every piece is editable in the Page Editor.
+
 ## Pastor's Highlights page (`fbc-pastors-highlights-embed-clean.html`)
 
 Same two-sided header (page name left, logo right) and call-to-action footer as the Pastor's Pen, with five tabs in place of the
