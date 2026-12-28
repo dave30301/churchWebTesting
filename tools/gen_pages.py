@@ -312,7 +312,7 @@ def nopad(doc):
     return re.sub(r"<td\b[^>]*>", fix, doc)
 
 def write(name, doc):
-    if name in ("sermons", "forms", "mission-vision", "photo-gallery", "historical-highlights", "church-covenant", "times-location"): doc = nopad(doc)
+    if name in ("sermons", "forms", "mission-vision", "photo-gallery", "historical-highlights", "church-covenant", "times-location", "what-to-expect"): doc = nopad(doc)
     # WordPress puts a paragraph break at every empty line, even inside a script, so no script may contain one
     doc = re.sub(r"<script>\n.*?</script>", lambda m: re.sub(r"\n[ \t]*(?=\n)", "", m.group(0)), doc, flags=re.S)
     open(R + f"fbc-{name}-embed.html", "w").write(doc + "\n")
@@ -1713,6 +1713,90 @@ tl_page = page(c("SECTION 1: Weekly schedule") + tl_open + c("SECTION 2: Sunday 
                + c("SECTION 4: Location (address and office hours)") + tl_location, tl_hdr, key="times")
 tl_page = tl_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 write("times-location", tl_page + "\n[map]")
+
+# =====================================================================================================
+# WHAT TO EXPECT: welcome, Sunday mornings beside a sanctuary photo, common questions as rows, two photo collages,
+# who we are, how to get connected, and a burgundy "Questions?" band. The old page's parallax [background] shortcode is
+# replaced by the same photo shown as a picture; its [form] shortcode is kept after the table.
+# =====================================================================================================
+WE_SERVICE_IMG = "https://fbcmanassas.org/wp-content/uploads/welcome1-1.jpg"
+WE_LIFE_IMG_1 = "https://fbcmanassas.org/files/welcome-1.jpg"
+WE_LIFE_IMG_2 = "https://fbcmanassas.org/files/welcome2.jpg"
+WE_FORM = '[form id="1" name="Contact Form" ]'
+
+def we_button(label, href, key):
+    """A pill link. It is a plain inline link with padding: the site stylesheet stretches button tables to full width."""
+    return (f'<div style="margin:0;text-align:center;line-height:52px;"><a href="{href}"{F(key)}{FH(key + "_url")} style="padding:14px 34px;background-color:{GOLD};'
+            f'border:0;border-radius:999px;font-family:{B};font-size:17px;font-weight:bold;color:{DARK};text-decoration:none;">{label}</a></div>')
+def we_title(title, key, color=MAROON, size=38):
+    return ctr(h("h2", title, size, color, lh="1.15", fb=F(f"{key}.heading"))) + sp(16) + hx_rule()
+def we_text(s, key, color=DARK, size=19, width=840, last=True):
+    gap = "" if last else "padding-bottom:18px;"
+    return (f'<div style="max-width:{width}px;margin:0 auto;{gap}font-family:{B};font-size:{size}px;line-height:1.7;color:{color};text-align:center;">'
+            f'<span{F(key, long=True)}>{s}</span></div>')
+def we_question(q, a, key, last=False):
+    line = f"border-top:1px solid {GOLD};" + (f"border-bottom:1px solid {GOLD};" if last else "")
+    return T(TR(TD(h("h3", q, 24, MAROON, lh="1.3", fb=F(f"faq.{key}_question")), "width:30%;padding:28px 28px 0 0;", valign="top", width="30%")
+                + TD(hx_p(a, f"faq.{key}_answer", last=True), "width:70%;padding:26px 0 28px 0;", valign="top", width="70%")), style=line)
+
+we_open = sec(
+    ctr(f'<h2{F("hero.title")} style="max-width:860px;margin:0 auto;padding:0;font-family:{H};font-size:36px;font-size:clamp(26px,2vw + 16px,36px);font-weight:normal;line-height:1.3;color:{MAROON};">'
+        "Discipled People, Serving People, Into a Love Relationship With Jesus Christ!</h2>")
+    + sp(20) + hx_rule() + sp(24)
+    + we_text("Walking into a new church for the first time can feel intimidating. Wherever you are in life, whether you are just starting to explore Christianity or have followed Jesus for years, we are glad you are here. Our hope for everyone who visits FBC Manassas is that you find a welcoming space to worship God and build real friendships.", "hero.intro"),
+    pad="8px 0 56px")
+
+we_sunday_inner = (
+    ctr(h("h2", "Sunday Mornings", 36, WHITE, lh="1.15", fb=F("mornings.heading"))) + sp(16) + hx_rule() + sp(22)
+    + we_text("Join us for worship on Sundays at <strong>9:00 a.m.</strong> Services begin on time and usually wrap up around <strong>11:00 a.m.</strong>", "mornings.text_1", color=WHITE, last=False)
+    + we_text("Come just as you are. Whether you wear a suit or jeans, you will fit right in. We care far more about who you are than what you wear.", "mornings.text_2", color=CREAM)
+    + sp(26) + we_button("Get Directions", "/times#location", "mornings.button"))
+we_sunday = sec(
+    hx_img(WE_SERVICE_IMG, "Sunday worship in the First Baptist sanctuary, seen from the pews", "mornings.photo", 1040)
+    + sp(20) + rounded(we_sunday_inner, MAROON, 20, "44px 32px"), pad="0 0 72px")
+
+we_faq = sec(
+    we_title("Common Questions", "faq") + sp(24)
+    + we_text("From the moment you pull in, you will be greeted by people genuinely glad to see you. Our services open with live musical worship, followed by practical, Bible-centered teaching designed to help you understand Scripture and apply it to everyday life in a relaxed, welcoming setting.", "faq.intro") + sp(36)
+    + we_question("What is our worship like?", "We see worship as more than a Sunday song; it is a way of life honoring God. Our gatherings combine music, warm fellowship, and clear, Bible-based messages that help you grow in faith and love for God and your neighbors.", "worship")
+    + we_question("Will I be asked to give an offering?", "We include an offering during the service, though guests are never obligated to give. Regular giving helps fund our ministries, local outreach, emergency assistance, and global missions. If you sense God leading you to partner with what He is doing through FBC Manassas, we welcome your support.", "offering")
+    + we_question("As a guest, will I have to say anything or be singled out?", "Never. We will not put you on the spot or require you to speak. If you want to be recognized, we offer a brief moment to stand and receive a welcome card.", "guest", last=True),
+    pad="0 0 64px")
+
+we_who = sec(
+    hx_img(WE_LIFE_IMG_1, "Collage of church family moments at First Baptist", "who.photo", 1040) + sp(56)
+    + we_title("Who We Are", "who") + sp(24)
+    + we_text("First Baptist Church is a vibrant, multi-generational church family drawing people from across Northern Virginia. Rooted in the Holy Spirit and God&#39;s Word, we strive to be an active, caring neighbor, serving our local community and the wider world through compassion, truth, justice, and genuine fellowship.", "who.text"),
+    pad="0 0 64px")
+
+we_connect_inner = (
+    we_title("How to Get Connected", "connect") + sp(24)
+    + we_text("Curious about FBC Manassas or ready to become a member? Our <strong>New Members</strong> classes walk you through what we believe and how you can get involved. Every new member is also paired with a <strong>First Friend</strong>, a personal guide to help you meet people, find ministries that fit your gifts, and feel at home. You can also set up a conversation with our Senior Servant or pastoral team to learn more about how we are moving forward in faith.", "connect.text"))
+we_connect = sec(
+    rounded(we_connect_inner, CREAM, 16, "44px 32px", f"border:1px solid {GOLD};")
+    + sp(20) + hx_img(WE_LIFE_IMG_2, "Collage of church members and children at First Baptist gatherings", "connect.photo", 1040),
+    pad="0 0 56px")
+
+we_contact_inner = (
+    we_title("Questions?", "contact", color=WHITE, size=36) + sp(22)
+    + we_text("Have any questions? Feel free to contact us here:", "contact.text", color=CREAM)
+    + sp(24) + we_button("Contact Us", "https://fbcmanassas.org/other/contact/", "contact.button"))
+we_contact = sec(rounded(we_contact_inner, MAROON, 20, "44px 32px"), pad="0 0 40px")
+
+we_hdr = f"""<!-- =====================================================================
+  FBC WHAT TO EXPECT PAGE - CMS EMBED
+  HOW TO USE: switch the CMS block to Source/HTML view and paste everything below.
+  Inline CSS + tables only (no <style> tags, no script). The CMS adds the page title by itself.
+  The last line is the old page's contact-form shortcode.
+
+{PALETTE}
+====================================================================== -->
+"""
+we_page = page(c("SECTION 1: Welcome") + we_open + c("SECTION 2: Sunday mornings (photo and details)") + we_sunday
+               + c("SECTION 3: Common questions") + we_faq + c("SECTION 4: Photo collage and Who We Are") + we_who
+               + c("SECTION 5: How to get connected, and second collage") + we_connect + c("SECTION 6: Questions?") + we_contact, we_hdr, key="expect")
+we_page = we_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
+write("what-to-expect", we_page + "\n" + WE_FORM)
 
 # keep the Page Editor's copy of the Highlights tabs script identical to the page's (it replaces older copies on load)
 import json

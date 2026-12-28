@@ -93,6 +93,13 @@ The weekly schedule (Sunday service in a burgundy band, three class cards), the 
 line is the site's own shortcode for the map and "Get directions" form: keep it, and keep it after the page table so the map
 stays full width. The text is in `gen_pages.py` (the `tl_` section) and is editable in the Page Editor.
 
+## What to Expect page (`fbc-what-to-expect-embed-clean.html`)
+
+Welcome, Sunday mornings under a sanctuary photo, the common questions as rows, Who We Are, How to Get Connected and a "Questions?"
+band, with the old page's three photographs. The old `[background]` parallax shortcode is replaced by its photo shown as a picture.
+The `[form id="1" ...]` line at the end is kept from the old page (it showed nothing on the live page when the page was rebuilt).
+The text is in `gen_pages.py` (the `we_` section) and is editable in the Page Editor.
+
 ## Pastor's Highlights page (`fbc-pastors-highlights-embed-clean.html`)
 
 Same two-sided header (page name left, logo right) and call-to-action footer as the Pastor's Pen, with five tabs in place of the
