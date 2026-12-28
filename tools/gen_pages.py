@@ -312,7 +312,7 @@ def nopad(doc):
     return re.sub(r"<td\b[^>]*>", fix, doc)
 
 def write(name, doc):
-    if name in ("sermons", "forms", "mission-vision", "photo-gallery", "historical-highlights"): doc = nopad(doc)
+    if name in ("sermons", "forms", "mission-vision", "photo-gallery", "historical-highlights", "church-covenant"): doc = nopad(doc)
     # WordPress puts a paragraph break at every empty line, even inside a script, so no script may contain one
     doc = re.sub(r"<script>\n.*?</script>", lambda m: re.sub(r"\n[ \t]*(?=\n)", "", m.group(0)), doc, flags=re.S)
     open(R + f"fbc-{name}-embed.html", "w").write(doc + "\n")
@@ -1592,6 +1592,65 @@ hx_page = page(c("SECTION 1: Opening statement") + hx_open + c("SECTION 2: The b
                + c("SECTION 5: Under Dr. Savage's leadership") + hx_today + c("SECTION 6: Closing band") + hx_legacy, hx_hdr, key="history")
 hx_page = hx_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 write("historical-highlights", hx_page)
+
+# =====================================================================================================
+# CHURCH COVENANT: the church's covenant, word for word: what it is, the four commitments as cards, the pledge in a
+# burgundy band, then one row for each "we engage" paragraph. Same building blocks as Historical Highlights (hx_*).
+# =====================================================================================================
+def cv_card(title, body, key):
+    inner = (ctr(h("h3", title, 27, MAROON, lh="1.2", fb=F(f"commit.{key}_title"))) + sp(12) + hx_rule(40) + sp(14)
+             + hx_p(body, f"commit.{key}_text", extra="text-align:center;", last=True))
+    return (f'<td valign="top" width="48%" bgcolor="{CREAM}" style="width:48%;background-color:{CREAM};border:1px solid {GOLD};border-radius:16px;padding:30px 28px;">{inner}</td>')
+def cv_pair(a, b):
+    return T(TR(cv_card(*a) + hx_gap(24, 20) + cv_card(*b)))
+def cv_row(label, body, key, last=False):
+    line = f"border-top:1px solid {GOLD};" + (f"border-bottom:1px solid {GOLD};" if last else "")
+    return T(TR(TD(h("h3", label, 25, MAROON, lh="1.3", fb=F(f"engage.{key}_title")), "width:26%;padding:28px 28px 0 0;", valign="top", width="26%")
+                + TD(hx_p(body, f"engage.{key}_text", last=True), "width:74%;padding:26px 0 28px 0;", valign="top", width="74%")), style=line)
+
+cv_open = sec(
+    mv_eyebrow("Our Covenant", MAROON, fb=F("hero.eyebrow", upper=True)) + sp(18)
+    + ctr(f'<div style="max-width:880px;margin:0 auto;font-family:{H};font-size:25px;font-size:clamp(19px,1.2vw + 14px,25px);line-height:1.55;color:{MAROON};text-align:center;"><span{F("hero.intro", long=True)}>'
+          "The church covenant is a voluntary agreement by the members of our congregation whereby we commit to conduct our lives in such a way as to glorify the Lord God and promote the ongoing ministry of the church of Jesus Christ. The covenant outlines the obligations and Christian character of church unity and family."
+          "</span></div>")
+    + sp(30) + hx_rule(), pad="8px 0 64px")
+
+cv_commit = sec(
+    hx_heading("Church Unity and Family", "Our Commitments", "commit")
+    + cv_pair(("Personal Purity", "To bring to the church a submitted spirit filled self.", "purity"),
+              ("Relational Integrity", "We are to pursue faithful and loving relationships among family, friends, co-workers, neighbors and particularly among the body of Christ.", "relations"))
+    + sp(20)
+    + cv_pair(("Organizational Loyalty", "To contribute to the local church body with your time, talents, and treasures, as well as be receptive to follow the pastor and other leadership God has established.", "loyalty"),
+              ("Interpersonal Maturity", "We are to seek to serve much more than we are to be served.", "maturity")),
+    pad="0 0 72px")
+
+cv_pledge_inner = (
+    mv_eyebrow("We Enter Into Covenant", GOLD, fb=F("pledge.eyebrow", upper=True)) + sp(16) + hx_rule(48) + sp(22)
+    + ctr(f'<div style="max-width:860px;margin:0 auto;font-family:{H};font-size:24px;font-size:clamp(18px,1.1vw + 14px,24px);line-height:1.6;color:{WHITE};text-align:center;"><span{F("pledge.text", long=True)}>'
+          "HAVING been led, as we believe, by the Spirit of God to receive the Lord Jesus Christ as our Savior; and on the profession of our faith, having been baptized in the name of the Father, and of the Son, and of the Holy Spirit, we do now in the presence of God, angels and this assembly, most solemnly and joyfully enter into covenant with one another, as one body in Christ."
+          "</span></div>"))
+cv_pledge = sec(rounded(cv_pledge_inner, MAROON, 20, "52px 40px"), pad="0 0 56px")
+
+cv_engage = sec(
+    cv_row("In Our Church", "We engage, therefore, by the aid of the Holy Spirit, to walk together in Christian love; to strive for the advancement of this church in knowledge and holiness; to give it a place in our affections, prayers and services above every organization of human origin; to sustain its worship, ordinances, discipline and doctrine; to contribute cheerfully and regularly, as God has prospered us, towards its expenses, for the support of a faithful and evangelical ministry among us, the relief of the poor and the spread of the Gospel throughout the world. In case of difference of opinion in the church, we will strive to avoid a contentious spirit, and if we cannot unanimously agree, we will cheerfully recognize the right of the majority to govern.", "church")
+    + cv_row("In Our Daily Lives", "We further engage to maintain family and secret devotion; to study diligently the word of God; to religiously educate our children; to seek the salvation of our kindred and acquaintance; to walk circumspectly in the world; to be kind and just to those in our employ, and faithful in the service we promise others; endeavoring in the purity of heart and goodwill towards all men to exemplify and commend our holy faith.", "daily")
+    + cv_row("With One Another", "We further engage to watch over, to pray for, to exhort and stir up each other unto every good word and work; to guard each other&rsquo;s reputation, not needlessly exposing the infirmities of others; to participate in each other&rsquo;s joys, and with tender sympathy bear one another&rsquo;s burdens and sorrows; to cultivate Christian courtesy; to be slow to give or take offense, but always ready for reconciliation, being mindful of the rules of the Savior in the eighteenth chapter of Matthew, to secure it without delay; and through life, amid evil report, and good report, to seek to live to the glory of God, who hath called us out of darkness, and into his marvelous light.", "another")
+    + cv_row("When We Move", "When we remove from this place, we engage as soon as possible to unite with some other church where we can carry out the spirit of this covenant and the principles of God&rsquo;s word.", "move", last=True),
+    pad="0 0 72px")
+
+cv_hdr = f"""<!-- =====================================================================
+  FBC CHURCH COVENANT PAGE - CMS EMBED
+  HOW TO USE: switch the CMS block to Source/HTML view and paste everything below.
+  Inline CSS + tables only (no <style> tags, no script, no pictures). The CMS adds the page title by itself.
+  The covenant is the church's current page word for word.
+
+{PALETTE}
+====================================================================== -->
+"""
+cv_page = page(c("SECTION 1: What the covenant is") + cv_open + c("SECTION 2: The four commitments (two rows of two cards)") + cv_commit
+               + c("SECTION 3: The pledge") + cv_pledge + c("SECTION 4: What we engage to do, one row each") + cv_engage, cv_hdr, key="covenant")
+cv_page = cv_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
+write("church-covenant", cv_page)
 
 # keep the Page Editor's copy of the Highlights tabs script identical to the page's (it replaces older copies on load)
 import json

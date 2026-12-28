@@ -81,6 +81,12 @@ one row per pastor, Dr. Savage's leadership, and a closing band. No title (the C
 the pastor names and years beside each row are the only added words; years appear only where the history states them. The text is
 in `gen_pages.py` (the `hx_` section), and every piece is editable in the Page Editor.
 
+## Church Covenant page (`fbc-church-covenant-embed-clean.html`)
+
+The covenant word for word: what it is, the four commitments as two rows of two cards, the pledge in a burgundy band, and one row
+per "we engage" paragraph. No title, pictures or script. The section and row headings are the only added words, and the text after
+each commitment now starts with a capital. The text is in `gen_pages.py` (the `cv_` section) and is editable in the Page Editor.
+
 ## Pastor's Highlights page (`fbc-pastors-highlights-embed-clean.html`)
 
 Same two-sided header (page name left, logo right) and call-to-action footer as the Pastor's Pen, with five tabs in place of the
