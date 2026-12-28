@@ -87,6 +87,12 @@ The covenant word for word: what it is, the four commitments as two rows of two 
 per "we engage" paragraph. No title, pictures or script. The section and row headings are the only added words, and the text after
 each commitment now starts with a capital. The text is in `gen_pages.py` (the `cv_` section) and is editable in the Page Editor.
 
+## Times & Location page (`fbc-times-location-embed-clean.html`)
+
+The weekly schedule (Sunday service in a burgundy band, three class cards), the address and office hours, then `[map]`. That last
+line is the site's own shortcode for the map and "Get directions" form: keep it, and keep it after the page table so the map
+stays full width. The text is in `gen_pages.py` (the `tl_` section) and is editable in the Page Editor.
+
 ## Pastor's Highlights page (`fbc-pastors-highlights-embed-clean.html`)
 
 Same two-sided header (page name left, logo right) and call-to-action footer as the Pastor's Pen, with five tabs in place of the

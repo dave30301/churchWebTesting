@@ -312,7 +312,7 @@ def nopad(doc):
     return re.sub(r"<td\b[^>]*>", fix, doc)
 
 def write(name, doc):
-    if name in ("sermons", "forms", "mission-vision", "photo-gallery", "historical-highlights", "church-covenant"): doc = nopad(doc)
+    if name in ("sermons", "forms", "mission-vision", "photo-gallery", "historical-highlights", "church-covenant", "times-location"): doc = nopad(doc)
     # WordPress puts a paragraph break at every empty line, even inside a script, so no script may contain one
     doc = re.sub(r"<script>\n.*?</script>", lambda m: re.sub(r"\n[ \t]*(?=\n)", "", m.group(0)), doc, flags=re.S)
     open(R + f"fbc-{name}-embed.html", "w").write(doc + "\n")
@@ -1651,6 +1651,68 @@ cv_page = page(c("SECTION 1: What the covenant is") + cv_open + c("SECTION 2: Th
                + c("SECTION 3: The pledge") + cv_pledge + c("SECTION 4: What we engage to do, one row each") + cv_engage, cv_hdr, key="covenant")
 cv_page = cv_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 write("church-covenant", cv_page)
+
+# =====================================================================================================
+# TIMES & LOCATION: the weekly schedule (Sunday service in a burgundy band, the three classes as cards), the address and
+# office hours, then the site's own [map] shortcode. The shortcode sits AFTER the page table on purpose: its map and
+# "Get directions" form are drawn by the site and run the full width, exactly as on the old page.
+# =====================================================================================================
+def tl_sub(title, key):
+    return ctr(h("h3", title, 30, MAROON, lh="1.2", fb=F(f"{key}.heading"))) + sp(12) + hx_rule(48) + sp(28)
+def tl_card(inner, width):
+    return (f'<td valign="top" width="{width}" bgcolor="{CREAM}" style="width:{width};background-color:{CREAM};border:1px solid {GOLD};border-radius:16px;padding:28px 22px;">{inner}</td>')
+def tl_class(time, name, note, key):
+    inner = (ctr(h("h4", f'<span{F(f"classes.{key}_time")}>{time}</span>', 34, MAROON, lh="1.15")) + sp(12) + hx_rule(40) + sp(14)
+             + txt(f'<span{F(f"classes.{key}_name")}>{name}</span>', 19, MAROON, "bold", extra="line-height:1.4;text-align:center;"))
+    if note:
+        inner += txt(f'<span{F(f"classes.{key}_note")}>{note}</span>', 16, TGRAY, extra="line-height:1.5;text-align:center;padding-top:8px;")
+    return tl_card(inner, "31%")
+def tl_place(label, icon, value, key):
+    inner = (txt(f'<span class="{icon}"{F(f"location.{key}_label")}>{label}</span>', 15, MAROON, "bold", extra="letter-spacing:0.14em;text-transform:uppercase;line-height:1.4;text-align:center;")
+             + sp(10) + txt(f'<span{F(f"location.{key}")}>{value}</span>', 20, DARK, extra="line-height:1.5;text-align:center;"))
+    return tl_card(inner, "48%")
+
+tl_open = sec(
+    mv_eyebrow("Join Us", MAROON, fb=F("hero.eyebrow", upper=True)) + sp(10)
+    + ctr(h("h2", "Weekly Schedule", 40, MAROON, lh="1.15", fb=F("hero.title"))) + sp(16) + hx_rule() + sp(24)
+    + ctr(f'<div style="max-width:780px;margin:0 auto;font-family:{B};font-size:20px;line-height:1.7;color:{DARK};text-align:center;"><span{F("hero.intro", long=True)}>'
+          "Coming together as a local, Gospel-centered community is instrumental in seeing the love of Jesus proclaimed through our city and to our neighbors. You will meet joy-filled, loving people and have the opportunity to learn more about who we are."
+          "</span></div>"), pad="8px 0 56px")
+
+tl_sunday_inner = (
+    ctr(h("h3", "Sunday Services", 26, GOLD, lh="1.2", fb=F("sunday.heading"))) + sp(14) + hx_rule(48) + sp(20)
+    + txt(f'<span{F("sunday.name")}>Sunday Service</span>', 20, CREAM, "bold", extra="letter-spacing:0.04em;line-height:1.4;text-align:center;")
+    + sp(6) + ctr(h("h4", f'<span{F("sunday.time")}>9:00 AM</span>', 56, WHITE, lh="1.1")))
+tl_sunday = sec(rounded(tl_sunday_inner, MAROON, 20, "40px 32px"), pad="0 0 56px")
+
+tl_classes = sec(
+    tl_sub("Classes", "classes")
+    + T(TR(tl_class("11:00 AM", "Sunday School", "Every Sunday", "school") + hx_gap(24, 20)
+           + tl_class("7:00 PM", "Wednesday Virtual Bible Study", "Every Wednesday", "wednesday") + hx_gap(24, 20)
+           + tl_class("7:30 PM", "Thursday IGNITE Virtual Bible Study", "Every Thursday (Young Adult Bible Study)", "thursday"))),
+    pad="0 0 72px")
+
+tl_location = sec(
+    f'<div style="border-top:1px solid {GOLD};">' + sp(56) + "</div>"
+    + ctr(f'<h2 id="location"{F("location.heading")} style="margin:0;padding:0;font-family:{H};font-size:40px;font-weight:normal;line-height:1.15;color:{MAROON};">Our Location</h2>')
+    + sp(16) + hx_rule() + sp(32)
+    + T(TR(tl_place("Address", "icon-home", "9258 Center Street, Manassas, VA 20110", "address") + hx_gap(24, 20)
+           + tl_place("Office Hours", "icon-clock", "Monday - Friday, 8:30am to 5:30pm", "hours"))),
+    pad="0 0 24px")
+
+tl_hdr = f"""<!-- =====================================================================
+  FBC TIMES & LOCATION PAGE - CMS EMBED
+  HOW TO USE: switch the CMS block to Source/HTML view and paste everything below.
+  Inline CSS + tables only (no <style> tags, no script). The CMS adds the page title by itself.
+  Keep the [map] line at the very end: the site turns it into the map and the "Get directions" form.
+
+{PALETTE}
+====================================================================== -->
+"""
+tl_page = page(c("SECTION 1: Weekly schedule") + tl_open + c("SECTION 2: Sunday service") + tl_sunday + c("SECTION 3: Classes") + tl_classes
+               + c("SECTION 4: Location (address and office hours)") + tl_location, tl_hdr, key="times")
+tl_page = tl_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
+write("times-location", tl_page + "\n[map]")
 
 # keep the Page Editor's copy of the Highlights tabs script identical to the page's (it replaces older copies on load)
 import json

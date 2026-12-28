@@ -177,7 +177,7 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   <header class="top">
     <div class="brand">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>
-      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: covenant-13</span></p></div>
+      <div><h1>FBC Page Editor</h1><p>Paste a page, change the details, copy it back to your CMS. <span style="opacity:.6">Editor build: times-14</span></p></div>
     </div>
     <nav class="steps" aria-label="Steps">
       <span class="step on" id="st1"><b>1</b>Paste page</span>
@@ -295,10 +295,10 @@ details.sec[open] > summary .caret { transform: rotate(225deg); }
   function lsSet(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) { /* storage unavailable: drafts just aren't kept */ } }
 
   /* ---------- names shown in the form ---------- */
-  var PAGES = { sample: 'Sample page', sermons: 'Sermons', gallery: 'Photo Gallery', forms: 'Forms', pen: 'Pastor\'s Pen', hl: 'Pastor\'s Highlights', cal: 'Church Calendar', youth: 'Youth Ministry', history: 'Historical Highlights', covenant: 'Church Covenant' };
+  var PAGES = { sample: 'Sample page', sermons: 'Sermons', gallery: 'Photo Gallery', forms: 'Forms', pen: 'Pastor\'s Pen', hl: 'Pastor\'s Highlights', cal: 'Church Calendar', youth: 'Youth Ministry', history: 'Historical Highlights', covenant: 'Church Covenant', times: 'Times & Location' };
   var GROUPS = { hero: 'Header', latest: 'Latest message', recent: 'Recent messages', sermons: 'Recent messages', cta: 'Call-to-action band', featured: 'Featured album', pens: 'Sundays, newest first', hl: 'Weeks, newest on the left', cal: 'Months, January to December', lib: 'The library list', forms: 'Forms', albums: 'Albums (the featured one is first)',
     info: 'Info strip', about: 'About', groups: 'Groups by age', events: 'Coming up', leader: 'Meet the leader', parents: 'For parents', more: 'More for young people',
-    begin: 'The beginning', home: 'A church home', pastors: 'Our pastors', today: 'Under Dr. Savage\'s leadership', legacy: 'Closing band', commit: 'The four commitments', pledge: 'The pledge', engage: 'We engage' };
+    begin: 'The beginning', home: 'A church home', pastors: 'Our pastors', today: 'Under Dr. Savage\'s leadership', legacy: 'Closing band', commit: 'The four commitments', pledge: 'The pledge', engage: 'We engage', sunday: 'Sunday services', classes: 'Classes', location: 'Our location' };
   var LISTS = { cal: { group: 'cal', one: 'Month', many: 'months', add: 'Add a month' }, hl: { group: 'hl', one: 'Week', many: 'weeks', add: 'Add a new week at the left' }, pens: { group: 'pens', one: 'Sunday', many: 'Sundays', add: 'Add a new Sunday at the top' }, forms: { group: 'forms', one: 'Form', many: 'forms', add: 'Add a new form at the top' }, sermons: { group: 'recent', one: 'Message', many: 'messages', add: 'Add a new message at the top' },
     pastors: { group: 'pastors', one: 'Pastor', many: 'pastors' },
     albums: { group: 'albums', one: 'Album', many: 'albums', add: 'Add a new album at the top' },
