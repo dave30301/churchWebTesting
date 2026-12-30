@@ -110,7 +110,9 @@ Both show the list of Sundays on the left (on top on phones) and that Sunday's v
 
 **Starting from the current Pastor's Pen page:** paste its code from the CMS into `dashboard.html`, then under "Which version are
 you updating?" choose The Library or Pick a Sunday. The Sundays, Pens and video links found in the Pens move into that layout.
-Fill in any missing links under "Video links for every Sunday" and choose "Save these links". The same picker moves a page back
+Fill in any missing links under "Video links and sermon start times" and choose "Save these links". The small box beside each
+link is where the sermon starts (such as 51:40). Services already posted have their times filled in; for a new Sunday, type
+the time, or paste a YouTube link that carries one. The same picker moves a page back
 to the Pastor's Pen or across to the other version (video choices are remembered; "More messages" cards are not kept in the
 Pastor's Pen layout). The editor's copies of the three empty layouts are written by `gen_pages.py`.
 

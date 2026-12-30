@@ -1814,18 +1814,30 @@ SP_WEEKS = _json.load(open(R + "pens_html/library/weeks.json", encoding="utf-8")
 SP_MORE = [("Special Service", "Christmas Celebration", "December 20, 2026", "5dkX2G5ouQE"), ("Sunday Worship", "2nd Sunday", "August 9, 2026", "aBZsYrddV60"),
            ("Sunday Worship", "1st Sunday", "August 2, 2026", "AsYTyVtmiL8")]
 
-def sp_video(vid_id, title, radius=16):
-    return (f'<iframe width="979" height="551" loading="lazy" src="https://www.youtube.com/embed/{vid_id}" title="{title}"{FV("video")} frameborder="0" '
+# Where the message begins in each service, in seconds (the call to the scripture reading). Weekly ones are in weeks.json;
+# these are the "More messages" services. The Christmas Celebration is a music programme, so it starts at the beginning.
+SP_STARTS = dict({w["video"]: w["start"] for w in SP_WEEKS if w.get("start")}, aBZsYrddV60=2796, AsYTyVtmiL8=4455)
+
+def sp_timed_links(pen):
+    """The Watch link inside a Pen starts at the message too."""
+    return re.sub(r'(href="https://www\.youtube\.com/watch\?v=)([\w-]{11})(")',
+                  lambda m: m[1] + m[2] + (f"&amp;t={SP_STARTS[m[2]]}s" if m[2] in SP_STARTS else "") + m[3], pen)
+
+def sp_video(vid_id, title, radius=16, start=None):
+    qs = f"?start={start}" if start else ""
+    return (f'<iframe width="979" height="551" loading="lazy" src="https://www.youtube.com/embed/{vid_id}{qs}" title="{title}"{FV("video")} frameborder="0" '
             'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
             f'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:{radius}px;"></iframe>')
-def sp_watch(vid_id):
+def sp_watch(vid_id, start=None):
     """For a service YouTube will not play inside another page: a button that opens it on YouTube."""
-    return (f'<div style="margin:0;padding:14px 0;text-align:center;"><a href="https://www.youtube.com/watch?v={vid_id}" style="display:inline-block;padding:12px 28px;background-color:{GOLD};'
+    at = f"&amp;t={start}s" if start else ""
+    return (f'<div style="margin:0;padding:14px 0;text-align:center;"><a href="https://www.youtube.com/watch?v={vid_id}{at}" style="display:inline-block;padding:12px 28px;background-color:{GOLD};'
             f'border-radius:999px;font-family:{B};font-size:17px;font-weight:bold;color:{DARK};text-decoration:none;">Watch this service on YouTube</a></div>')
 def sp_week(w, library, pen=None):
     key, date, title, who = w["date"], _html.escape(w["line"]), _html.escape(w["title"]), _html.escape(w["who"])
     pen = pen or open(R + f"pens_html/library/Pen_{key}.html", encoding="utf-8").read().strip()
-    video = "" if not w["video"] else (sp_watch(w["video"]) if w["link"] else sp_video(w["video"], title, 12 if library else 16))
+    pen, st = sp_timed_links(pen), w.get("start")
+    video = "" if not w["video"] else (sp_watch(w["video"], st) if w["link"] else sp_video(w["video"], title, 12 if library else 16, st))
     if library:
         inner = (f'<div data-week-video="1" style="margin:0;padding:12px;">{video}</div>'
                  f'<div data-week-pen="1" style="margin:0;">{pen}</div>')
@@ -1839,7 +1851,7 @@ def sp_week(w, library, pen=None):
 def sp_weeks_html(library):
     return "".join(f"<!-- WEEK START -->\n{sp_week(w, library)}\n<!-- WEEK END -->\n" for w in SP_WEEKS)
 def sp_card(tag, title, date, vid_id):
-    inner = (sp_video(vid_id, f"{title}, {date}", 12) + sp(12) + eyebrow(tag, MAROON, 13, fb=F("tag", upper=True)) + sp(6)
+    inner = (sp_video(vid_id, f"{title}, {date}", 12, SP_STARTS.get(vid_id)) + sp(12) + eyebrow(tag, MAROON, 13, fb=F("tag", upper=True)) + sp(6)
              + txt(title, 22, MAROON, "600", H, "line-height:1.2;", fb=F("title")) + sp(4) + txt(date, 15, TGRAY, extra="line-height:1.4;", fb=F("date")))
     return card_width(nomargin(flow_card(inner, pad=16, height=330, gap=16, eq=True, min_w=260, item=FITEM("message"))))
 
@@ -2023,6 +2035,7 @@ _wk = dict(date="2000-01-02", line="Sunday", title="Title", who="Preacher", vide
 _tpl = {"pen": page_shell("pastors-pen", "PEN CARD", _card).replace(PEN_LOGO, SP_LOGO),
         "library": page_shell("sermons-pen", "WEEK", sp_week(_wk, True, _blank)),
         "pick": page_shell("sermons-pen-v1", "WEEK", sp_week(_wk, False, _blank))}
+_d = re.sub(r"/\*ST_START\*/.*?/\*ST_END\*/", lambda m: "/*ST_START*/var SERMON_STARTS = " + json.dumps(SP_STARTS, sort_keys=True) + ";/*ST_END*/", _d, count=1, flags=re.S)
 _d = re.sub(r"/\*TPL_START\*/.*?/\*TPL_END\*/", lambda m: "/*TPL_START*/var PAGE_TPL = " + json.dumps(_tpl).replace("<", "\\u003c") + ";/*TPL_END*/", _d, count=1, flags=re.S)
 _body = HL_JS[len("<script>"):-len("</script>")].strip("\n")
 _d = re.sub(r"/\*HL_JS_START\*/.*?/\*HL_JS_END\*/", lambda m: "/*HL_JS_START*/var HL_SCRIPT = " + json.dumps(_body) + ";/*HL_JS_END*/", _d, count=1, flags=re.S)
