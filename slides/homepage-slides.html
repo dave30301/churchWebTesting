@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FBC Homepage Slide Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Sans 3',Arial,sans-serif;background:#F2F2F2;color:#171717;padding:28px 20px 60px}
+.page{max-width:1100px;margin:0 auto}
+h1{font-family:Fraunces,Georgia,serif;color:#6B1735;font-size:30px}
+.intro{margin:6px 0 16px;color:#666666;font-size:17px}
+.tools{margin-bottom:26px;font-size:16px}
+.tools label{margin-right:22px;cursor:pointer}
+.item{margin-bottom:34px}
+.item h2{font-family:Fraunces,Georgia,serif;font-size:20px;color:#4B1026;margin-bottom:4px}
+.item p{font-size:15px;color:#666666;margin-bottom:10px}
+.frame{width:100%;overflow:hidden;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.16)}
+.phone .frame{width:375px;max-width:100%}
+.slide{width:1500px;height:650px;position:relative;overflow:hidden;transform-origin:0 0}
+.a{position:absolute}
+.h{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08}
+.gold{color:#C9A55C}
+.it{font-style:italic;font-weight:500}
+.eyebrow{font-weight:700;font-size:34px;letter-spacing:4px;text-transform:uppercase}
+.line{font-size:46px;line-height:1.3}
+.btn{position:absolute;font-weight:700;font-size:34px;letter-spacing:2px;text-transform:uppercase;padding:18px 44px;border-radius:60px;white-space:nowrap}
+.mid{left:0;width:1500px;text-align:center}
+.overlay{display:none;position:absolute;left:0;top:0;width:1500px;height:650px;pointer-events:none}
+.guides .overlay{display:block}
+.overlay div{position:absolute;background:rgba(0,200,255,.45);border:3px dashed #00c8ff;color:#00222e;font-weight:700;font-size:28px;text-align:center}
+body.export{padding:0;background:#000}
+body.export .page{max-width:none}
+body.export h1,body.export .intro,body.export .tools,body.export .item h2,body.export .item p{display:none}
+body.export .item{display:none;margin:0}
+body.export .item.on{display:block}
+body.export .frame{width:1500px;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Homepage slide options</h1>
+<div class="intro">Six slides for the slider at the top of fbcmanassas.org. Pick the ones you want; each one is a single clickable picture.</div>
+<div class="tools">
+<label><input type="checkbox" id="guides"> Show where the countdown and arrows sit</label>
+<label><input type="checkbox" id="phone"> Show at phone width</label>
+</div>
+
+<div class="item">
+<h2>1. Welcome</h2>
+<p>Replaces the current first slide. Link: /about/new/ &middot; Keep all year.</p>
+<div class="frame"><div class="slide" style="background:#7f0723;color:#ffffff">
+<img alt="Pastor Savage and First Lady Savage" src="https://fbcmanassas.org/files/welcome-2.jpg" style="position:absolute;right:0;top:0;height:650px">
+<div class="a" style="left:0;top:0;width:990px;height:650px;background:linear-gradient(90deg,#7f0723 0,#7f0723 850px,rgba(127,7,35,0) 990px)"></div>
+<div class="a eyebrow gold" style="left:100px;top:108px">Welcome to FBC Manassas</div>
+<div class="a h" style="left:100px;top:178px;font-size:92px">Moving the <span class="gold it">Kingdom</span><br>forward through Faith</div>
+<div class="a line" style="left:100px;top:410px">Sundays at 9:00 AM &middot; 9258 Center Street</div>
+<div class="btn" style="left:100px;top:500px;background:#C9A55C;color:#4B1026">Plan your visit</div>
+</div></div>
+</div>
+
+<div class="item">
+<h2>2. Watchnight (New Year&rsquo;s Eve)</h2>
+<p>Link: /events/announcements/ &middot; The event is Thursday, December 31, so post it right away and remove it on January 1.</p>
+<div class="frame"><div class="slide" style="color:#ffffff;background:radial-gradient(circle at 50% 42%,#6B1735 0,#4B1026 42%,#171717 100%)">
+<svg class="a" style="left:0;top:0" width="1500" height="650" viewBox="0 0 1500 650" fill="#C9A55C"><g opacity=".8"><circle cx="140" cy="130" r="5"/><circle cx="260" cy="70" r="3"/><circle cx="205" cy="300" r="3"/><circle cx="115" cy="470" r="4"/><circle cx="300" cy="560" r="5"/><circle cx="420" cy="190" r="4"/><circle cx="1100" cy="150" r="4"/><circle cx="1240" cy="260" r="3"/><circle cx="1360" cy="140" r="5"/><circle cx="1295" cy="455" r="4"/><circle cx="1180" cy="575" r="3"/><circle cx="1395" cy="530" r="3"/><circle cx="520" cy="80" r="3"/></g><path d="M230 185l7 24 24 7-24 7-7 24-7-24-24-7 24-7zM1335 190l9 30 30 9-30 9-9 30-9-30-30-9 30-9z"/></svg>
+<div class="a mid eyebrow gold" style="top:88px">New Year&rsquo;s Eve Concert &amp; Worship</div>
+<div class="a mid h it gold" style="top:136px;font-size:168px">Watchnight</div>
+<div class="a mid line" style="top:352px;font-weight:700;font-size:52px">Thursday, December 31 &middot; Worship 10:00 PM</div>
+<div class="a mid line" style="top:424px;font-size:38px">Dinner 7:00&ndash;8:30 PM &middot; Photo booth &middot; Pastor James Hillian, Jr. &amp; Company</div>
+<div class="btn" style="left:50%;top:508px;transform:translateX(-50%);background:#C9A55C;color:#4B1026">Event details</div>
+</div></div>
+</div>
+
+<div class="item">
+<h2>3. First Sunday of 2027</h2>
+<p>Link: /media/watch-live/ &middot; Remove after January 3.</p>
+<div class="frame"><div class="slide" style="background:#F7F3EC;color:#171717">
+<div class="a h" style="right:110px;top:90px;font-size:250px;font-weight:700;color:#C9A55C;line-height:1">20<br>27</div>
+<div class="a" style="left:100px;top:104px;width:120px;height:8px;background:#C9A55C"></div>
+<div class="a h" style="left:100px;top:140px;font-size:100px;color:#6B1735">Start the new year<br><span class="it">in worship</span></div>
+<div class="a line" style="left:100px;top:382px;font-weight:700">Sunday, January 3 &middot; 9:00 AM</div>
+<div class="a line" style="left:100px;top:442px;color:#666666;font-size:42px">Sunday School 11:00 AM &middot; Join in person or online</div>
+<div class="btn" style="left:100px;top:528px;background:#6B1735;color:#ffffff">Watch live</div>
+</div></div>
+</div>
+
+<div class="item">
+<h2>4. Bible Study returns</h2>
+<p>Link: /events/announcements/ &middot; Change &ldquo;Back in January&rdquo; once the restart dates are announced.</p>
+<div class="frame"><div class="slide" style="background:#6B1735;color:#ffffff">
+<div class="a eyebrow gold" style="left:100px;top:128px">Back in January</div>
+<div class="a h" style="left:100px;top:192px;font-size:100px">Grow in<br><span class="it gold">God&rsquo;s Word</span></div>
+<div class="a line" style="left:100px;top:436px">Weekly on Zoom</div>
+<div class="btn" style="left:100px;top:520px;border:4px solid #C9A55C;color:#C9A55C;padding:14px 40px">How to join</div>
+<div class="a" style="left:650px;top:102px;width:750px;height:228px;background:#F7F3EC;border-radius:24px;border-left:14px solid #C9A55C;color:#171717;padding:50px 40px">
+<div class="h" style="font-size:54px;color:#6B1735">Wednesdays 7:00 PM</div>
+<div class="line">Bible Study &middot; All adults</div>
+</div>
+<div class="a" style="left:650px;top:358px;width:750px;height:228px;background:#F7F3EC;border-radius:24px;border-left:14px solid #C9A55C;color:#171717;padding:50px 40px">
+<div class="h" style="font-size:54px;color:#6B1735">Thursdays 7:30 PM</div>
+<div class="line">IGNITE &middot; Young adults 19&ndash;40</div>
+</div>
+</div></div>
+</div>
+
+<div class="item">
+<h2>5. Breakthrough Prayer &amp; Praise</h2>
+<p>Link: /events/announcements/ &middot; Keep all year.</p>
+<div class="frame"><div class="slide" style="background:#4B1026;color:#ffffff">
+<div class="a mid eyebrow gold" style="top:92px">Philippians 4:6</div>
+<div class="a mid h" style="top:148px;font-size:96px">Breakthrough <span class="it gold">Prayer &amp; Praise</span></div>
+<div class="a" style="left:749px;top:318px;width:3px;height:180px;background:#C9A55C"></div>
+<div class="a" style="left:90px;top:310px;width:630px;text-align:center">
+<div class="h gold" style="font-size:60px">Mondays at Noon</div>
+<div class="line">Prayer call<br>978-990-5000</div>
+</div>
+<div class="a" style="left:780px;top:310px;width:630px;text-align:center">
+<div class="h gold" style="font-size:60px">Wednesdays at Noon</div>
+<div class="line">In person<br>Fellowship Hall</div>
+</div>
+<div class="btn" style="left:50%;top:534px;transform:translateX(-50%);background:#C9A55C;color:#4B1026">Join us</div>
+</div></div>
+</div>
+
+<div class="item">
+<h2>6. Drama Ministry recruiting</h2>
+<p>Link: /events/the-pastors-highlights/ &middot; Remove after January 5.</p>
+<div class="frame"><div class="slide" style="background:#C9A55C;color:#4B1026">
+<div class="a" style="left:28px;top:96px;right:28px;bottom:28px;border:4px solid #4B1026;border-radius:18px"></div>
+<div class="a mid eyebrow" style="top:126px">If you have a heart to serve</div>
+<div class="a mid h" style="top:180px;font-size:96px">Drama Ministry <span class="it">is recruiting</span></div>
+<div class="a mid line" style="top:322px">Actors &middot; Stagehands &middot; Costume support</div>
+<div class="a mid line" style="top:394px;font-weight:700;font-size:52px">Zoom meeting Tuesday, January 5 &middot; 7:00 PM</div>
+<div class="btn" style="left:50%;top:494px;transform:translateX(-50%);background:#4B1026;color:#F7F3EC">Learn more</div>
+</div></div>
+</div>
+</div>
+
+<script>
+(function () {
+var slides = document.querySelectorAll('.slide');
+var names = ['1-welcome', '2-watchnight', '3-first-sunday', '4-bible-study', '5-prayer', '6-drama'];
+var q = new URLSearchParams(location.search).get('export');
+var i, o;
+for (i = 0; i < slides.length; i++) {
+// The page shows the finished pictures, so it works offline; ?export=N draws slide N so it can be saved again.
+if (!q) { slides[i].innerHTML = '<img alt="Slide ' + (i + 1) + '" src="' + names[i] + '.jpg" style="display:block;width:1500px;height:650px">'; }
+o = document.createElement('div');
+o.className = 'overlay';
+o.innerHTML = '<div style="left:600px;top:0;width:765px;height:65px;line-height:58px">Watch Live countdown</div>' +
+'<div style="left:22px;top:290px;width:56px;height:70px">&lsaquo;</div>' +
+'<div style="left:1422px;top:290px;width:56px;height:70px">&rsaquo;</div>';
+slides[i].appendChild(o);
+}
+function fit() {
+var k, f, s;
+for (k = 0; k < slides.length; k++) {
+f = slides[k].parentNode;
+if (!f.clientWidth) { continue; }
+s = f.clientWidth / 1500;
+slides[k].style.transform = 'scale(' + s + ')';
+f.style.height = (650 * s) + 'px';
+}
+}
+if (q) {
+document.body.className = 'export';
+document.querySelectorAll('.item')[Number(q) - 1].className = 'item on';
+}
+document.getElementById('guides').onchange = function () { document.body.classList.toggle('guides', this.checked); };
+document.getElementById('phone').onchange = function () { document.body.classList.toggle('phone', this.checked); fit(); };
+window.addEventListener('resize', fit);
+fit();
+})();
+</script>
+</body>
+</html>
