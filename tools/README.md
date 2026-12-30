@@ -100,6 +100,29 @@ band, with the old page's three photographs. The old `[background]` parallax sho
 The `[form id="1" ...]` line at the end is kept from the old page (it showed nothing on the live page when the page was rebuilt).
 The text is in `gen_pages.py` (the `we_` section) and is editable in the Page Editor.
 
+## Sermons + Pastor's Pen, combined (two versions)
+
+Both show the list of Sundays on the left (on top on phones) and that Sunday's video and Pen.
+
+- `fbc-sermons-pen-embed-clean.html`, "The Library": the pen-logo header and a scrolling reading box, styled after the Pastor's
+  Pen page.
+- `fbc-sermons-pen-v1-embed-clean.html`, "Pick a Sunday": a centred title, with the video and Pen at full length.
+
+**Starting from the current Pastor's Pen page:** paste its code from the CMS into `dashboard.html`, then under "Which version are
+you updating?" choose The Library or Pick a Sunday. The Sundays, Pens and video links found in the Pens move into that layout.
+Fill in any missing links under "Video links for every Sunday" and choose "Save these links". The same picker moves a page back
+to the Pastor's Pen or across to the other version (video choices are remembered; "More messages" cards are not kept in the
+Pastor's Pen layout). The editor's copies of the three empty layouts are written by `gen_pages.py`.
+
+**Each Sunday:** open `dashboard.html`, load the page from your CMS, and under "Sundays" choose "+ Add a Sunday from a Pen file"
+(or paste the Pen). Date, title, preacher line and video link are read from the Pen; open the new Sunday to correct them, change
+the video, or show a "Watch on YouTube" button when a video will not play inside the page. Adding a Pen for a date already on the
+page replaces that Sunday's Pen. Remove the oldest to keep a rolling 12 months. Then copy the updated HTML back into the CMS.
+
+The starting weeks come from `pens_html/library/` (`weeks.json` plus one `Pen_DATE.html` each). Regenerating with
+`gen_pages.py` uses only those, so Sundays added in the editor live in the CMS copy, not in the repo. A link ending in
+`#week-2026-12-27` opens that week. The separate Sermons and Pastor's Pen pages are unchanged.
+
 ## Pastor's Highlights page (`fbc-pastors-highlights-embed-clean.html`)
 
 Same two-sided header (page name left, logo right) and call-to-action footer as the Pastor's Pen, with five tabs in place of the

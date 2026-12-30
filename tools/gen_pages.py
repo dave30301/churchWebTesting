@@ -1798,9 +1798,232 @@ we_page = page(c("SECTION 1: Welcome") + we_open + c("SECTION 2: Sunday mornings
 we_page = we_page.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
 write("what-to-expect", we_page + "\n" + WE_FORM)
 
+# =====================================================================================================
+# SERMONS + PASTOR'S PEN, combined. Two versions of one page, sharing the same weeks:
+#   fbc-sermons-pen-embed*      "The Library": pen-logo header and a scrolling reading box, styled after the Pastor's Pen page
+#   fbc-sermons-pen-v1-embed*   "Pick a Sunday": centred title, then the video and the Pen at full length
+# Each week is one table marked data-week holding that Sunday's video (data-week-video) and Pen (data-week-pen). The list of
+# Sundays is built by SP_JS from the data-date, data-title and data-who of those tables. Without the script every week
+# simply stacks, newest first. Weeks come from pens_html/library/ (weeks.json + one Pen file per date); after the page is
+# in the CMS, new Sundays are added with the FBC Page Editor.
+# =====================================================================================================
+import html as _html
+import json as _json
+SP_LOGO = "https://fbcmanassas.org/wp-content/uploads/PastorsPenLogo.jpg"
+SP_WEEKS = _json.load(open(R + "pens_html/library/weeks.json", encoding="utf-8"))   # newest first
+SP_MORE = [("Special Service", "Christmas Celebration", "December 20, 2026", "5dkX2G5ouQE"), ("Sunday Worship", "2nd Sunday", "August 9, 2026", "aBZsYrddV60"),
+           ("Sunday Worship", "1st Sunday", "August 2, 2026", "AsYTyVtmiL8")]
+
+def sp_video(vid_id, title, radius=16):
+    return (f'<iframe width="979" height="551" loading="lazy" src="https://www.youtube.com/embed/{vid_id}" title="{title}"{FV("video")} frameborder="0" '
+            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+            f'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:{radius}px;"></iframe>')
+def sp_watch(vid_id):
+    """For a service YouTube will not play inside another page: a button that opens it on YouTube."""
+    return (f'<div style="margin:0;padding:14px 0;text-align:center;"><a href="https://www.youtube.com/watch?v={vid_id}" style="display:inline-block;padding:12px 28px;background-color:{GOLD};'
+            f'border-radius:999px;font-family:{B};font-size:17px;font-weight:bold;color:{DARK};text-decoration:none;">Watch this service on YouTube</a></div>')
+def sp_week(w, library, pen=None):
+    key, date, title, who = w["date"], _html.escape(w["line"]), _html.escape(w["title"]), _html.escape(w["who"])
+    pen = pen or open(R + f"pens_html/library/Pen_{key}.html", encoding="utf-8").read().strip()
+    video = "" if not w["video"] else (sp_watch(w["video"]) if w["link"] else sp_video(w["video"], title, 12 if library else 16))
+    if library:
+        inner = (f'<div data-week-video="1" style="margin:0;padding:12px;">{video}</div>'
+                 f'<div data-week-pen="1" style="margin:0;">{pen}</div>')
+    else:
+        label = eyebrow("Watch the message", MAROON, 14) + sp(10) if video else ""
+        inner = (f'<div data-week-video="1" style="margin:0;padding:0 0 28px 0;">{label}{video}</div>'
+                 + eyebrow("Read the Pastor’s Pen", MAROON, 14) + sp(10)
+                 + f'<div data-week-pen="1" style="margin:0;border:1px solid {GOLD};background-color:{WHITE};">{pen}</div>')
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" data-week="{key}" data-date="{date}" data-title="{title}" data-who="{who}"{FITEM("weeks")} '
+            f'style="width:100%;border-collapse:separate;margin:0;"><tr><td valign="top" style="padding:0;">{inner}</td></tr></table>')
+def sp_weeks_html(library):
+    return "".join(f"<!-- WEEK START -->\n{sp_week(w, library)}\n<!-- WEEK END -->\n" for w in SP_WEEKS)
+def sp_card(tag, title, date, vid_id):
+    inner = (sp_video(vid_id, f"{title}, {date}", 12) + sp(12) + eyebrow(tag, MAROON, 13, fb=F("tag", upper=True)) + sp(6)
+             + txt(title, 22, MAROON, "600", H, "line-height:1.2;", fb=F("title")) + sp(4) + txt(date, 15, TGRAY, extra="line-height:1.4;", fb=F("date")))
+    return card_width(nomargin(flow_card(inner, pad=16, height=330, gap=16, eq=True, min_w=260, item=FITEM("message"))))
+
+SP_JS = r"""<script>
+(function () {
+  // Sermons and Pastor's Pen. No angle brackets, ampersands, backslashes or empty lines, so the CMS cannot damage it.
+  var weeks = document.querySelectorAll('table[data-week]');
+  var list = document.getElementById('fbcWeekList');
+  var box = document.getElementById('fbcWeekBox');
+  var side = document.getElementById('fbcWeekSide');
+  var sideCell = document.getElementById('fbcWeekSideCell');
+  var mainCell = document.getElementById('fbcWeekMainCell');
+  var textCell = document.getElementById('fbcHeadText');
+  var logoCell = document.getElementById('fbcHeadLogo');
+  if (!list) { return; }
+  if (!weeks.length) { return; }
+  var entries = [];
+  var current = -1;
+  function each(items, fn) { Array.prototype.forEach.call(items, fn); }
+  function line(text, css) {
+    var d = document.createElement('div');
+    d.style.cssText = css;
+    d.textContent = text;
+    return d;
+  }
+  function paint(e, on) {
+    e.a.style.backgroundColor = on ? '#6B1735' : '#ffffff';
+    e.a.style.borderColor = on ? '#6B1735' : '#C9A55C';
+    e.d.style.color = on ? '#E3C78F' : '#666666';
+    e.t.style.color = on ? '#ffffff' : '#6B1735';
+    e.p.style.color = on ? '#F7F3EC' : '#666666';
+  }
+  function show(i) {
+    if (current !== -1) {
+      if (current !== i) {
+        each(weeks[current].querySelectorAll('iframe'), function (f) { f.src = f.getAttribute('src'); });
+      }
+    }
+    current = i;
+    each(weeks, function (w, j) { w.style.display = (j === i) ? '' : 'none'; });
+    each(entries, function (e, j) { paint(e, j === i); });
+    if (box) { box.scrollTop = 0; }
+  }
+  list.textContent = '';
+  var start = 0;
+  each(weeks, function (w, j) {
+    var a = document.createElement('a');
+    a.setAttribute('href', '#week-' + w.getAttribute('data-week'));
+    a.setAttribute('data-week-idx', String(j));
+    a.style.cssText = 'display:block;text-decoration:none;margin:0 0 10px 0;padding:12px 14px;border:1px solid #C9A55C;border-radius:12px;background-color:#ffffff;';
+    var d = line(w.getAttribute('data-date'), 'font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;');
+    var t = line(w.getAttribute('data-title'), 'font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:bold;line-height:1.3;');
+    var p = line(w.getAttribute('data-who'), 'font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;');
+    a.appendChild(d); a.appendChild(t); a.appendChild(p);
+    list.appendChild(a);
+    entries.push({ a: a, d: d, t: t, p: p });
+    if (window.location.hash === '#week-' + w.getAttribute('data-week')) { start = j; }
+  });
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[data-week-idx]') : null;
+    if (!a) { return; }
+    ev.preventDefault();
+    ev.stopPropagation();
+    show(parseInt(a.getAttribute('data-week-idx'), 10));
+    if (window.history.replaceState) { window.history.replaceState(null, '', a.getAttribute('href')); }
+    var target = box ? box : mainCell;
+    var r = target.getBoundingClientRect();
+    if (Math.sign(r.top - 120) === -1) { window.scrollTo({ top: window.pageYOffset + r.top - 120, behavior: 'smooth' }); }
+  }, true);
+  function order(first, second) {
+    var row = first.parentNode;
+    if (row.firstElementChild !== first) { row.insertBefore(first, second); }
+  }
+  function place() {
+    // Pick a Sunday version only: keeps the list beside you as you read. (CSS sticky does not work under this site theme.)
+    if (box) { return; }
+    if (!side) { return; }
+    var move = 0;
+    if (!window.matchMedia('(max-width: 880px)').matches) {
+      var room = sideCell.offsetHeight - side.offsetHeight;
+      move = Math.max(0, Math.min(room, 120 - sideCell.getBoundingClientRect().top));
+    }
+    side.style.position = 'relative';
+    side.style.top = move + 'px';
+  }
+  function fit() {
+    // On phones the cells stack. The list is first in the code (left, or on top on phones); the logo goes above the title.
+    var phone = window.matchMedia('(max-width: 880px)').matches;
+    if (logoCell) {
+      if (phone) { order(logoCell, textCell); } else { order(textCell, logoCell); }
+    }
+    // The reading box scrolls, like the Pastor's Pen page. Set here because some editors drop overflow from inline styles.
+    if (box) {
+      box.style.maxHeight = phone ? '' : '760px';
+      box.style.overflowY = phone ? '' : 'auto';
+    }
+    list.style.maxHeight = phone ? '270px' : (box ? '640px' : '70vh');
+    list.style.overflow = 'auto';
+    sideCell.style.padding = phone ? '0 0 24px 0' : '0 24px 0 0';
+    place();
+  }
+  show(start);
+  fit();
+  if (start) { list.scrollTop = entries[start].a.getBoundingClientRect().top - list.getBoundingClientRect().top; }
+  window.addEventListener('resize', fit);
+  document.addEventListener('scroll', place, true);
+})();
+</script>"""
+
+def sp_columns(side, main, side_w, main_w, pad):
+    return sec(T(TR(f'<td id="fbcWeekSideCell" valign="top" width="{side_w}%" style="width:{side_w}%;padding:0 24px 0 0;">{side}</td>'
+                    f'<td id="fbcWeekMainCell" valign="top" width="{main_w}%" style="width:{main_w}%;padding:0;">{main}</td>'))
+               + c("Script: builds the list of Sundays and shows the chosen one") + SP_JS, pad=pad)
+sp_more = sec(nopad(
+    we_title("More messages", "msgs", size=34) + sp(12) + we_text("Special and earlier services.", "msgs.intro") + sp(28)
+    + flow([sp_card(*m) for m in SP_MORE], "message")) + c("Script: equal card heights") + EQ_JS + c("Script: cover photos on videos (only acts on a video that has one)") + VC_JS, pad="0 0 40px")
+def sp_finish(name, doc):
+    doc = doc.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
+    write(name, doc)
+def sp_header(title):
+    return f"""<!-- =====================================================================
+  FBC SERMONS + PASTOR'S PEN, COMBINED ({title})
+  HOW TO USE: switch the CMS block to Source/HTML view and paste everything below.
+  EACH SUNDAY: open tools/dashboard.html (FBC Page Editor), load this page, add the new Pen file under "Sundays",
+  then copy the updated HTML back into the CMS.
+
+{PALETTE}
+====================================================================== -->
+"""
+
+# ---- Version 1 of 2: "The Library" ----
+sp_head_text = (eyebrow("Weekly Word", MAROON, 15, "0.16em", fb=F("hero.eyebrow", upper=True)) + sp(20)
+                + f'<h2{F("hero.title")} style="margin:0;padding:0;font-family:{H};font-size:56px;font-size:clamp(38px,3vw + 20px,56px);font-weight:normal;line-height:1.08;color:{MAROON};">Sermons &amp; The Pastor&rsquo;s Pen</h2>' + sp(20)
+                + txt("A weekly word from Pastor Savage. Every Sunday, preached and written down, so the Word goes home with you.", 21, TGRAY, extra="line-height:1.5;", fb=F("hero.intro", long=True)))
+sp_logo = (f'<img src="{SP_LOGO}"{FI("hero.logo")} alt="The Pastor&rsquo;s Pen" width="100%" style="width:100%;max-width:370px;height:auto;margin:0;border:0;">')
+sp_head = sec(T(TR(f'<td id="fbcHeadText" valign="middle" width="55%" style="width:55%;padding:0;">{sp_head_text}</td>'
+                   f'<td id="fbcHeadLogo" valign="middle" align="center" width="45%" style="width:45%;padding:0 0 24px 24px;text-align:center;">{sp_logo}</td>')), pad="0 0 24px")
+sp_side = (txt("The Library &nbsp;&middot;&nbsp; Rolling 12 Months", 13, GOLD, "bold", extra="letter-spacing:0.14em;text-transform:uppercase;", fb=F("lib.label")) + sp(10)
+           + f'<div id="fbcWeekList" style="font-family:{B};font-size:15px;color:{TGRAY};">Scroll down to read earlier Sundays.</div>' + sp(10)
+           + txt("Archive: 2026 &nbsp;&middot;&nbsp; Older years move here each year.", 14, TGRAY, extra="line-height:1.5;", fb=F("lib.archive")))
+sp_pick = sp_columns(sp_side, f'<div id="fbcWeekBox" style="border:1px solid {GOLD};background-color:{WHITE};">{sp_weeks_html(True)}</div>', 38, 62, "0 0 56px")
+sp_foot_text = (txt("Worship With Us", 14, GOLD, "bold", extra="letter-spacing:0.18em;text-transform:uppercase;line-height:1.3;", fb=F("cta.eyebrow")) + sp(10)
+                + h("h2", "Hear the Word in person this Sunday", 40, WHITE, lh="1.12", fb=F("cta.heading")) + sp(10)
+                + txt("Join us for worship at 9:00 AM at 9258 Center Street, Manassas, with Sunday School at 11:00 AM. Bring a friend, and let someone know they are seen. Can&rsquo;t be here? Worship with us live online.", 19, CREAM, extra="line-height:1.5;", fb=F("cta.text", long=True)))
+sp_foot_btns = (we_button("Plan a Visit", PLAN_A_VISIT, "cta.button") + sp(12)
+                + we_button("Watch Live", YT_STREAMS, "cta.button2").replace(f"background-color:{GOLD};", f"background-color:{CREAM};"))
+sp_foot = sec(rounded(T(TR(TD(sp_foot_text, "width:66%;padding:0;", valign="middle", width="66%")
+                           + TD(sp_foot_btns, "width:34%;padding:12px 0 0 24px;", valign="middle", width="34%"))), MAROON, 20, "28px 24px"), pad="0 0 24px")
+sp_finish("sermons-pen", page(c("SECTION 1: Header, as on the Pastor's Pen page") + sp_head + c("SECTION 2: The library and this week") + sp_pick
+                              + c("SECTION 3: More messages") + sp_more + c("SECTION 4: Call to action") + sp_foot, sp_header("The Library"), key="sundays"))
+
+# ---- Version 2 of 2: "Pick a Sunday" ----
+pk_head = sec(
+    mv_eyebrow("Watch &amp; Read", MAROON, fb=F("hero.eyebrow", upper=True)) + sp(10)
+    + ctr(h("h2", "Sermons &amp; The Pastor&rsquo;s Pen", 40, MAROON, lh="1.15", fb=F("hero.title"))) + sp(16) + hx_rule() + sp(20)
+    + we_text("Pick a Sunday to watch the message and read the word that goes with it.", "hero.intro") + sp(20)
+    + we_button("Watch Live", YT_STREAMS, "hero.watch"), pad="8px 0 40px")
+pk_side = (f'<div id="fbcWeekSide">' + eyebrow("Pick a Sunday", MAROON, 14) + sp(10)
+           + f'<div id="fbcWeekList" style="font-family:{B};color:{TGRAY};">Scroll down to read earlier Sundays.</div></div>')
+pk_pick = sp_columns(pk_side, sp_weeks_html(False), 30, 70, "0 0 64px")
+pk_foot = sec(rounded(we_title("Join us this Sunday", "cta", color=WHITE, size=36) + sp(22)
+                      + we_text("Worship starts at 9:00 AM at 9258 Center Street, Manassas. We would love to worship with you in person.", "cta.text", color=CREAM)
+                      + sp(24) + we_button("Plan a Visit", PLAN_A_VISIT, "cta.button"), MAROON, 20, "44px 32px"), pad="0 0 40px")
+sp_finish("sermons-pen-v1", page(c("SECTION 1: Header") + pk_head + c("SECTION 2: Pick a Sunday") + pk_pick
+                                 + c("SECTION 3: More messages") + sp_more + c("SECTION 4: Call to action") + pk_foot, sp_header("Pick a Sunday"), key="sundays"))
+
 # keep the Page Editor's copy of the Highlights tabs script identical to the page's (it replaces older copies on load)
 import json
 _d = open(R + "tools/dashboard.html").read()
+# ... and an empty copy of each of the three layouts that hold the Sundays (one placeholder week each), so the editor can
+# move a page's Pens from one layout into another.
+def page_shell(name, mark, placeholder):
+    doc = open(R + f"fbc-{name}-embed.html", encoding="utf-8").read()
+    placeholder = placeholder.replace('<td style="">', '<td style="padding:0;margin:0;">').replace("border-collapse:separate;", "border-collapse:separate;margin:0;")
+    doc, n = re.subn(rf"<!-- {mark} START.*<!-- {mark} END -->", lambda m: placeholder, doc, count=1, flags=re.S)
+    assert n == 1, name
+    return re.sub(r"<!--.*?-->\s*", "", doc, flags=re.S).strip()
+_blank = "<table><tr><td>Pen</td></tr></table>"
+_card = pen_embed_card(PENS[0]).replace(pen_embed_html(PENS[0]["embed"]), _blank)
+_wk = dict(date="2000-01-02", line="Sunday", title="Title", who="Preacher", video="00000000000", link=False)
+_tpl = {"pen": page_shell("pastors-pen", "PEN CARD", _card).replace(PEN_LOGO, SP_LOGO),
+        "library": page_shell("sermons-pen", "WEEK", sp_week(_wk, True, _blank)),
+        "pick": page_shell("sermons-pen-v1", "WEEK", sp_week(_wk, False, _blank))}
+_d = re.sub(r"/\*TPL_START\*/.*?/\*TPL_END\*/", lambda m: "/*TPL_START*/var PAGE_TPL = " + json.dumps(_tpl).replace("<", "\\u003c") + ";/*TPL_END*/", _d, count=1, flags=re.S)
 _body = HL_JS[len("<script>"):-len("</script>")].strip("\n")
 _d = re.sub(r"/\*HL_JS_START\*/.*?/\*HL_JS_END\*/", lambda m: "/*HL_JS_START*/var HL_SCRIPT = " + json.dumps(_body) + ";/*HL_JS_END*/", _d, count=1, flags=re.S)
 _cb = CAL_JS[len("<script>"):-len("</script>")].strip("\n")
