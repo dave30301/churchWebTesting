@@ -1550,7 +1550,9 @@ hx_home = sec(
 
 hx_pastors = sec(
     hx_heading("Shepherds of the Flock", "Our Pastors", "pastors")
-    + hx_pastor("Rev. Erasmer Lewis", "", "During the illness of Rev. Marshall D. Williams, Rev. Daniel Lomax acted as Supply Pastor and served the church until Rev. Erasmer Lewis was called as Pastor.")
+    + hx_pastor("Rev. Marshall D. Williams", "Founding Pastor", "The American Baptist Home Missionary Society sent Rev. Marshall Downing Williams to Manassas as a young missionary, and in July 1872 he organized First Baptist Church, assisted by the late Rev. S.W. Madden. Rev. Williams served faithfully until illness overcame him. He passed on May 17, 1924.")
+    + hx_pastor("Rev. Daniel Lomax", "Supply Pastor", "During the illness of Rev. Marshall D. Williams, Rev. Daniel Lomax acted as Supply Pastor and served the church until Rev. Erasmer Lewis was called as Pastor.")
+    + hx_pastor("Rev. Erasmer Lewis", "", "Rev. Erasmer Lewis was called as Pastor after Rev. Daniel Lomax&rsquo;s service as Supply Pastor.")
     + hx_pastor("Rev. Arthur Harry Stewart Johnson", "", "Rev. Arthur Harry Stewart Johnson followed Rev. Lewis as Pastor.")
     + hx_pastor("Rev. Frank L. White", "1938", "Rev. Frank L. White came to First Baptist in 1938 as Pastor. The church&rsquo;s debt was paid in full and the mortgage burned.")
     + hx_pastor("Rev. Robert Benjamin Kirkland", "", "Succeeding Rev. White was Rev. Robert Benjamin Kirkland. Rev. Kirkland remained with First Baptist for several years as Pastor.")
